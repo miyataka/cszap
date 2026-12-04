@@ -38,7 +38,7 @@ cards:
     kind: term
     front: RAID (Redundant Array of Independent Disks)
     back: |
-      **複数のディスクを組み合わせて冗長性を作る**、代表的なハードウェア（またはソフトウェア）アプローチ。ただし RAID 0 だけは冗長性を持たない。
+      **複数のディスクを組み合わせ**、レベルに応じて冗長性や性能を得る、代表的なハードウェア（またはソフトウェア）アプローチ。RAID 0 だけは冗長性を持たない。
     ref: OS/OS-Faults.md#raid
     related: [ミラーリング, パリティ, 空間的冗長性]
 
@@ -78,7 +78,7 @@ cards:
     kind: term
     front: ECC メモリ (Error-Correcting Code memory)
     back: |
-      RAM に訂正符号を持たせたもの。**1ビットエラーは自動訂正**し、2ビットエラーは検出だけ行う。
+      RAM に訂正符号を持たせたもの。典型的な方式（SECDED）では、**1ビットエラーは自動訂正**し、2ビットエラーは検出だけ行う。
     ref: OS/OS-Faults.md#error-detection-correction
     related: [チェックサム, 誤り検出, 誤り訂正]
 
@@ -182,7 +182,7 @@ cards:
     back: |
       **原因**：宇宙線・電気ノイズなどで、ビットが物理的に化ける。
 
-      **対応**：チェックサムやパリティビットで読み出し時に整合性を検証する。**ECC メモリ**なら1ビットエラーを自動訂正できる。
+      **対応**：チェックサムやパリティビットで読み出し時に整合性を検証する。**ECC メモリ**なら、典型的には1ビットエラーを自動訂正できる。
     ref: OS/OS-Faults.md#error-detection-correction
     related: [ECC メモリ, チェックサム]
 

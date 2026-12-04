@@ -62,7 +62,7 @@ cards:
     kind: term
     front: API (application programming interface)
     back: |
-      システムコールを包む**ライブラリ関数**を提供するもの。例は POSIX・Win32・Java API。アプリはふつう API 経由でシステムコールを使う。
+      プログラムが他のソフトウェアの機能を呼び出すための取り決め。OS の文脈では、システムコールを包む**ライブラリ関数**を提供するものを指す。例は POSIX・Win32・Java API。アプリはふつう API 経由でシステムコールを使う。
     ref: OS/OS-Principles.md#system-calls
     related: [システムコール, POSIX]
   - id: interrupt

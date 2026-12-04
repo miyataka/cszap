@@ -34,7 +34,7 @@ cards:
     kind: term
     front: 普遍的な OS 機能 (universal functions)
     back: |
-      どんな OS にも共通する機能。例は次の 4 つ。
+      ほとんどの OS に共通する機能（組込み向けの最小構成では一部を持たないこともある）。例は次の 4 つ。
 
       - プロセス
       - ユーザインタフェース
@@ -46,7 +46,7 @@ cards:
     kind: term
     front: データの永続化 (persistence)
     back: |
-      ファイルシステム等による、**電源を切っても残る**データの管理。普遍的な OS 機能の 1 つ。
+      ファイルシステム等による、**電源を切っても残る**データの管理。普遍的な OS 機能の 1 つ（組込み向けの最小構成では持たない OS もある）。
     ref: OS/OS-Purpose.md#universal-functions
     related: [普遍的な OS 機能]
   - id: embedded-systems

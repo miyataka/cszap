@@ -6,7 +6,7 @@ cards:
   - id: safety
     kind: term
     front: 安全 (safety)
-    back: 意図的な攻撃だけでなく、**事故・故障・バグからも壊れないこと**まで含む広い概念。保護は「意図的な攻撃・不正アクセスから守る」機構を指す。
+    back: 意図的な攻撃だけでなく、事故・故障・バグまで含めて**危害や損失を出さないこと**を指す広い概念。壊れても安全に止まる・元に戻せることも含む。保護は「意図的な攻撃・不正アクセスから守る」機構を指す。
     ref: OS/OS-Protection.md#mechanisms-overview
     related: [保護, バックアップ]
 
@@ -20,16 +20,16 @@ cards:
   - id: privilege-escalation
     kind: term
     front: 権限昇格 (privilege escalation)
-    back: OS のバグを突いて、**一般ユーザからカーネル権限を得る**攻撃。
+    back: バグや設定ミスを突いて、**本来与えられていない強い権限を得る**攻撃。一般ユーザからカーネル権限を得るのが典型例。
     ref: OS/OS-Protection.md#attacks
     related: [Dirty COW, 保護リング]
 
   - id: kpti
     kind: term
     front: KPTI
-    back: Meltdown/Spectre の緩和策。投機実行そのものは止めず、**ページテーブルを分離**して、ユーザモードから見えるカーネル空間の実体をほぼゼロにする。
+    back: Meltdown の緩和策。投機実行そのものは止めず、**ページテーブルを分離**して、ユーザモードから見えるカーネル空間の実体をほぼゼロにする。Spectre は防げず、変種ごとに別の緩和策が要る。
     ref: OS/OS-Protection.md#real-vulnerabilities
-    related: [投機実行, Meltdown/Spectre]
+    related: [投機実行, Meltdown]
 
   - id: least-privilege
     kind: term
@@ -76,7 +76,7 @@ cards:
   - id: acl
     kind: term
     front: ACL (access control list、アクセス制御リスト)
-    back: アクセス制御行列を**資源側**（列）で持つ実装。例は Unix の `rwxr-xr--`、ファイルごとの ACL。
+    back: アクセス制御行列を**資源側**（列）で持つ実装。例は Unix のモードビット `rwxr-xr--`（3 区分だけの簡易版）と、名前付きのユーザやグループごとに書ける拡張 ACL。
     ref: OS/OS-Protection.md#access-control
     related: [アクセス制御行列, ケイパビリティ]
 
@@ -120,8 +120,8 @@ cards:
     kind: relation
     front: ring 3・ring 0・ring -1・ring -2 はどうつながる？
     back: |
-      ring 3（ユーザアプリ）→ ring 0（カーネル）→ ring -1（ハイパーバイザ）→ ring -2（Intel ME / AMD PSP）の順に下の層になる。
-      ゲスト OS は ring 0 のつもりでもその下にホストがおり、ring -2 は OS から見えず制御もできない。**自分より下の層は検証できない**。
+      ring 3（ユーザアプリ）→ ring 0（カーネル）→ ring -1（ハイパーバイザ）→ ring -2（SMM）の順に下の層になる。負の番号は俗称である。
+      ゲスト OS のカーネルも ring 0 で動くが、その下にハイパーバイザがいる。SMM や、別プロセッサの Intel ME / AMD PSP は OS から見えず制御もできない。**自分より下の層は検証できない**。
     ref: OS/OS-Protection.md#rings
     related: [保護リング, ハイパーバイザ]
 
@@ -147,11 +147,11 @@ cards:
 
   - id: prob-meltdown-spectre
     kind: problem
-    front: ユーザプロセスがカーネルメモリを読めてしまう（Meltdown / Spectre）。どうする？
+    front: ユーザプロセスがカーネルメモリを読めてしまう（Meltdown）。どうする？
     back: |
       **原因**：CPU の投機実行の痕跡がキャッシュに残り、タイミング計測で中身が漏れる。
 
-      **対応**：KPTI でページテーブルを分離し、ユーザモードから見えるカーネル空間の実体をほぼゼロにする。代償としてコンテキストスイッチが高コストになる。
+      **対応**：KPTI でページテーブルを分離し、ユーザモードから見えるカーネル空間の実体をほぼゼロにする。代償としてコンテキストスイッチが高コストになる。Spectre は KPTI では防げず、変種ごとに別の緩和策を使う。
     ref: OS/OS-Protection.md#real-vulnerabilities
     related: [投機実行, KPTI, サイドチャネル]
 
@@ -171,6 +171,6 @@ cards:
     back: |
       **原因**：カーネル内ネットワーク処理のバッファ計算ミス。カーネル内のバグは影響が全システムに及ぶ。
 
-      **対応**：パッチを速く適用して既知の穴を塞ぎ続け、最小権限の原則で被害を限定する。
+      **対応**：パッチを速く適用して既知の穴を塞ぎ続ける。カーネル内で実行されたコードは、ユーザの権限を絞っても封じ込められない。
     ref: OS/OS-Protection.md#real-vulnerabilities
-    related: [パッチ適用, 最小権限の原則]
+    related: [パッチ適用, WannaCry]

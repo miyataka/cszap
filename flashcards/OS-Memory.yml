@@ -12,7 +12,7 @@ cards:
   - id: page-table
     kind: term
     front: ページテーブル (page table)
-    back: ページからフレームへの対応表。OS が用意し、MMU が毎アクセス引く。その中の 1 件のレコードが **PTE**（ページテーブルエントリ）である。
+    back: ページからフレームへの対応表。OS が用意し、MMU がアドレス変換に使う（TLB に無いときだけ引く）。その中の 1 件のレコードが **PTE**（ページテーブルエントリ）である。
     ref: OS/OS-Memory.md#address-translation
     related: [MMU, TLB, PTE]
   - id: tlb
@@ -36,7 +36,7 @@ cards:
   - id: page-fault
     kind: term
     front: ページフォルト (page fault)
-    back: 存在しないページへのアクセスで起きる**例外**。OS が処理して再実行する。
+    back: ページテーブルに有効な対応が無い、または権限に反するアクセスで起きる**例外**。正当なアクセスなら OS がページを用意して再実行し、不正なアクセスならプロセスにエラーを伝える。
     ref: OS/OS-Memory.md#paging
     related: [デマンドページング, ページ置換]
   - id: thrashing
@@ -60,7 +60,7 @@ cards:
   - id: arena
     kind: term
     front: アリーナ (arena)
-    back: まとめて確保して**まとめて解放**する領域。個別解放を放棄する代わりに超高速で、リークしない。
+    back: まとめて確保して**まとめて解放**する領域。個別解放を放棄する代わりに超高速。メモリが回収されるのは、アリーナごと解放したときである。
     ref: OS/OS-Memory.md#allocators
     related: [スラブアロケータ, フリーリスト]
   - id: copy-on-write
@@ -80,19 +80,19 @@ cards:
   - id: rel-os-mmu
     kind: relation
     front: OS と MMU はアドレス変換でどう分担している？
-    back: OS は**変換表（ページテーブル）を用意**し、MMU は**それを毎アクセス高速に引く**。ポリシー（どこに置くか）とメカニズム（どう変換するか）の分担である。
+    back: OS は**変換表（ページテーブル）を用意**し、MMU は**それを使って毎アクセスのアドレスを高速に変換する**（TLB にあれば表は引かない）。ポリシー（どこに置くか）とメカニズム（どう変換するか）の分担である。
     ref: OS/OS-Memory.md#address-translation
     related: [MMU, ページテーブル]
   - id: rel-tlb-page-table
     kind: relation
     front: TLB とページテーブルの関係は？
-    back: 仮想アドレスはまず TLB を引く。**ヒット**すれば数サイクルで物理アドレスが決まり、**ミス**したらページテーブルを数百サイクルかけて引き、結果を TLB に追記する。
+    back: 仮想アドレスはまず TLB を引く。**ヒット**すればページテーブルを引かずに物理アドレスが決まる。**ミス**したときだけページテーブルを引き（メモリを何度か読むのでずっと遅い）、結果を TLB に追記する。
     ref: OS/OS-Memory.md#address-translation
     related: [TLB, ページテーブル]
   - id: rel-fault-replace-thrash
     kind: relation
     front: ページフォルト・ページ置換・スラッシングはどうつながる？
-    back: ページテーブルに無ければ**ページフォルト**になる。そのとき空きフレームが無ければ**ページ置換**で誰かを追い出す。フレーム不足が慢性化すると**スラッシング**に至る。
+    back: ページテーブルに有効な対応が無ければ**ページフォルト**になる。正当なアクセスなのに空きフレームが無ければ**ページ置換**で誰かを追い出す（不正なアクセスならエラーで終わる）。フレーム不足が慢性化すると**スラッシング**に至る。
     ref: OS/OS-Memory.md#overview
     related: [ページフォルト, ページ置換, スラッシング]
   - id: rel-fifo-lru-clock
@@ -132,9 +132,9 @@ cards:
     related: [フリーリスト, サイズクラス]
   - id: prob-cache-line-contention
     kind: problem
-    front: 複数のコアが同じデータを触っていて遅い。どうする？
+    front: 複数のコアが同じデータに書き込んでいて遅い。どうする？
     back: |
-      **原因**：キャッシュ間の一貫性はハードウェアが保つがタダではなく、コア間で同じキャッシュラインを取り合うと遅くなる。
+      **原因**：キャッシュ間の一貫性はハードウェアが保つがタダではなく、複数のコアが同じキャッシュラインに書き込むと、ラインの奪い合いになって遅くなる（読むだけなら奪い合わない）。
 
       **対応**：**per-CPU データ構造**（コアごとの ready キューやアロケータのキャッシュ）を持ち、共有と競合を避ける。
     ref: OS/OS-Memory.md#cache-speculative
@@ -145,7 +145,7 @@ cards:
     back: |
       **原因**：投機的に実行されたアクセスの痕跡がキャッシュに残り、タイミング測定で読み取れる。
 
-      **対応**：カーネル／ユーザの分離を強める。**KPTI** や、切替時のキャッシュ・分岐予測のフラッシュ。代わりにコンテキストスイッチとシステムコールが恒常的に高コストになる。
+      **対応**：脆弱性ごとに異なる。Meltdown には **KPTI**、Spectre などには変種ごとに切替時のキャッシュ・分岐予測のフラッシュなど。代わりにコンテキストスイッチとシステムコールが恒常的に高コストになる。
     ref: OS/OS-Memory.md#cache-speculative
     related: [KPTI, Meltdown, Spectre]
   - id: prob-memory-safety-attack
@@ -154,6 +154,6 @@ cards:
     back: |
       **原因**：戻りアドレスの上書きや use-after-free など、メモリ安全性のバグが侵入口になる。
 
-      **対応**：**NX** でデータページを実行不可にしてコード注入を止め、**ASLR** で攻撃に必要な番地を当てにくくする。
+      **対応**：**NX** でデータページを実行不可にして、送り込まれたコードの実行を止める（メモリの書き換え自体は防げない）。**ASLR** で攻撃に必要な番地を当てにくくする。
     ref: OS/OS-Memory.md#memory-security
     related: [NX, ASLR, 保護ビット]

@@ -27,7 +27,7 @@
 
     **模範解答**
 
-    [OS-Faults §2](OS-Faults.md#raid) より。**RAID (Redundant Array of Independent Disks)** は複数のディスクを組み合わせて冗長性を作るハードウェア（またはソフトウェア）アプローチ。
+    [OS-Faults §2](OS-Faults.md#raid) より。**RAID (Redundant Array of Independent Disks)** は複数のディスクを組み合わせ、レベルに応じて冗長性や性能を得るハードウェア（またはソフトウェア）アプローチ。
 
     | レベル | 仕組み | 耐えられる故障 | トレードオフ |
     |---|---|---|---|

@@ -6,7 +6,7 @@ cards:
     kind: term
     front: スレッド (thread)
     back: |
-      **プロセス内の実行流**の抽象で、CPU スケジューリングの単位。同じプロセスのスレッドはアドレス空間を共有し、スタックとレジスタだけを各自で持つ。
+      **プロセス内の実行流**の抽象で、CPU スケジューリングの単位。同じプロセスのスレッドはアドレス空間を共有し、スタックやレジスタなどの実行文脈は各自で持つ。
     ref: OS/OS-Concurrency.md#thread-abstraction
     related: [プロセス, 競合状態]
   - id: race-condition
@@ -55,7 +55,7 @@ cards:
     kind: term
     front: リエントラント性 (reentrancy)
     back: |
-      実行の途中で同じ関数が再び呼ばれても**正しく動く**性質。グローバル変数や static な状態に依存しないことが条件。
+      実行の途中で同じ関数が再び呼ばれても**正しく動く**性質。書き換えられるグローバル変数や static な状態に依存しないことが条件。
     ref: OS/OS-Concurrency.md#multiprocessor-issues
     related: [割り込みハンドラ]
   - id: tcb
@@ -76,14 +76,14 @@ cards:
     kind: term
     front: セマフォ (semaphore)
     back: |
-      **非負整数カウンタ**と P(wait)/V(signal) 操作。カウンタが n なら同時に n 個まで入れる。資源プールの空き管理や順序付けに使う。
+      **非負整数カウンタ**と P(wait)/V(signal) 操作。カウンタは今あと何個入れるかを表し、初期値を n にすれば同時に n 個まで入れる。資源プールの空き管理や順序付けに使う。
     ref: OS/OS-Concurrency.md#thread-safety
     related: [ミューテックス, 条件変数]
   - id: condition-variable
     kind: term
     front: 条件変数 (condition variable)
     back: |
-      「**条件が成り立つまで眠り、成り立ったら起こしてもらう**」仕組み。必ずミューテックスと組で使う。
+      「**条件が成り立つまで眠り、成り立ったら起こしてもらう**」仕組み。それ自体は排他をしないので必ずミューテックスと組で使い、起きたら条件を確かめ直す。
     ref: OS/OS-Concurrency.md#thread-safety
     related: [ミューテックス, セマフォ]
 
@@ -91,7 +91,7 @@ cards:
     kind: relation
     front: スレッド・共有資源・競合状態・排他制御はどうつながる？
     back: |
-      スレッドは**アドレス空間を共有**する。共有するから、結果がタイミングに依存する**競合状態**が生まれる。それを防ぐのがミューテックス・セマフォ・条件変数による**排他制御**である。
+      スレッドは**アドレス空間を共有**する。共有したデータを書き換えるから、結果がタイミングに依存する**競合状態**が生まれる。それを防ぐのがミューテックスやセマフォによる**排他制御**で、条件変数は条件が成り立つまでの待ち合わせを受け持つ。
     ref: OS/OS-Concurrency.md#overview
     related: [スレッド, 競合状態, ミューテックス]
   - id: rel-process-and-thread
@@ -127,7 +127,7 @@ cards:
     kind: problem
     front: 2 つのスレッドが counter++ を 1 回ずつ実行したのに、値が 1 しか増えていない。どうする？
     back: |
-      **原因**：`counter++` は load → add → store の 3 命令で、その途中でスレッドが切り替わった（競合状態）。
+      **原因**：`counter++` は「読む → 足す → 書き戻す」の複数ステップに分かれ、その途中でスレッドが切り替わった（競合状態）。
 
       **対応**：その区間をクリティカルリージョンとし、ミューテックスなどの同期プリミティブで守る。
     ref: OS/OS-Concurrency.md#race-conditions
@@ -138,7 +138,7 @@ cards:
     back: |
       **原因**：待ちの連鎖が輪になっている（循環待機）。
 
-      **対応**：資源に全順序を付け、順番にしか獲得させない（ロック獲得順序の統一）。
+      **対応**：資源に全順序を付け、順番にしか獲得させない（ロック獲得順序の統一）。これは再発を防ぐ予防策で、すでに止まった二者を動かす手段ではない。
     ref: OS/OS-Concurrency.md#deadlock-conditions
     related: [デッドロック, 循環待機, コフマン条件]
   - id: prob-short-lock-sleep-cost

@@ -34,7 +34,7 @@ cards:
   - id: sjf
     kind: term
     front: SJF (shortest job first)
-    back: "**実行時間が最短のもの**を選ぶポリシー。平均待ち時間を最小化する（理論的最適）が、実行時間は事前に分からず予測が要る。"
+    back: "**実行時間が最短のもの**を選ぶポリシー。全ジョブが最初から到着済みなら平均待ち時間を最小化する（その前提での理論的最適）が、実行時間は事前に分からず予測が要る。"
     ref: OS/OS-Scheduling.md#policies
     related: [飢餓, FCFS]
 

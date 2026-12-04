@@ -74,6 +74,9 @@ class HookTest(unittest.TestCase):
         self.write(VALID.replace("    related: [ワーキングセット]\n", ""))
         self.assertEqual(self.load()[0]["cards"][0]["related"], [])
 
+    def test_related_must_be_list(self):
+        self.assert_fails(VALID.replace("related: [ワーキングセット]", "related: false"), "related")
+
     def test_duplicate_id_fails(self):
         dup = VALID + VALID.split("cards:\n")[1]
         self.assert_fails(dup, "OS-Memory.yml", "thrashing", "重複")

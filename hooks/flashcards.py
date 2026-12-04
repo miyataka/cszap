@@ -115,7 +115,9 @@ def _load_unit(path, docs_dir):
             raise FlashcardError(f"{where}: kind は {', '.join(KINDS)} のどれか: {raw['kind']}")
         ref = _require_text(raw["ref"], where, "ref")
         _check_ref(ref, docs_dir, where)
-        related = raw.get("related") or []
+        related = raw.get("related")
+        if related is None:
+            related = []
         if not isinstance(related, list) or not all(isinstance(r, str) for r in related):
             raise FlashcardError(f"{where}: related は文字列のリストで書く")
         cards.append(

@@ -44,9 +44,12 @@
     }
   }
 
-  function saveStore(store) {
+  // 別のタブで付けた記録を消さないよう、保存の直前に読み直して update を重ねる。
+  function saveStore(store, update) {
     try {
-      localStorage.setItem(STORE_KEY, JSON.stringify(store));
+      const marks = update(loadStore().marks);
+      localStorage.setItem(STORE_KEY, JSON.stringify({ marks, filter: store.filter }));
+      store.marks = marks; // 保存できたときだけ差し替える（できない環境ではこのタブの記録を保つ）
     } catch (e) {
       /* 保存できなくても復習は続けられる */
     }
@@ -180,7 +183,7 @@
       filter.pending = boxPending.checked;
       filter.shuffle = boxShuffle.checked;
       store.filter = filter;
-      saveStore(store);
+      saveStore(store, (marks) => marks);
       buildDeck();
     }
 
@@ -267,8 +270,8 @@
     function mark(value) {
       if (!active()) return false;
       const card = deck[pos];
-      store.marks[card.key] = value;
-      saveStore(store);
+      store.marks[card.key] = value; // 保存できない環境でも、このタブの中では記録を持つ
+      saveStore(store, (marks) => Object.assign(marks, { [card.key]: value }));
       round[value] += 1;
       if (value === "again") round.againKeys.add(card.key);
       pos += 1;
@@ -288,7 +291,7 @@
     btnReset.addEventListener("click", () => {
       if (!window.confirm("「覚えた／まだ」の記録をすべて消します。よろしいですか？")) return;
       store.marks = {};
-      saveStore(store);
+      saveStore(store, () => ({}));
       buildDeck();
     });
 
@@ -313,6 +316,7 @@
     let handled;
     if (e.key === " ") handled = current.flip();
     else if (e.key === "Enter" && t && t.classList && t.classList.contains("fc-card")) handled = current.flip();
+    else if (e.repeat) return; // 長押しで何枚も採点しない
     else if (e.key === "ArrowLeft") handled = current.mark("again");
     else if (e.key === "ArrowRight") handled = current.mark("known");
     if (handled) e.preventDefault(); // 何もしなかったときはスクロールなど既定の動作を残す

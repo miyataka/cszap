@@ -38,7 +38,7 @@ cards:
     kind: term
     front: RAID (Redundant Array of Independent Disks)
     back: |
-      **複数のディスクを組み合わせて冗長性を作る**、代表的なハードウェア（またはソフトウェア）アプローチ。
+      **複数のディスクを組み合わせて冗長性を作る**、代表的なハードウェア（またはソフトウェア）アプローチ。ただし RAID 0 だけは冗長性を持たない。
     ref: OS/OS-Faults.md#raid
     related: [ミラーリング, パリティ, 空間的冗長性]
 

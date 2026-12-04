@@ -101,7 +101,7 @@ cards:
     related: [mmap, ページフォルト, デマンドページング]
   - id: rel-map-shared-private
     kind: relation
-    front: "`MAP_SHARED` と `MAP_PRIVATE` の関係は？"
+    front: MAP_SHARED と MAP_PRIVATE の関係は？
     back: |
       - `MAP_SHARED`：同じ物理ページを共有し、書き込みは全員に見え、ファイルへも書き戻される。
       - `MAP_PRIVATE`：コピーオンライトで、書いた瞬間だけ自分専用のコピーができ、ファイル本体には反映されない。

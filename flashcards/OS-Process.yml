@@ -92,8 +92,8 @@ cards:
     kind: relation
     front: プロセスの状態（生成・ready・running・待機・終了）はどうつながる？
     back: |
-      生成 → ready ⇄ running → 待機 (waiting) → 終了 と遷移する。
-      ready から running へはディスパッチ、running から ready へはタイムスライス切れ、running から待機へは I/O・ロック待ちで移り、待ちが解けると ready に戻る。
+      生成されると ready に入り、ready ⇄ running を行き来する。running からは待機 (waiting) か終了 (terminated) へ進む。
+      ready から running へはディスパッチ、running から ready へはタイムスライス切れ、running から待機へは I/O・ロック待ちで移り、待ちが解けると ready に戻る。終了へは running から終了処理で移る。
     ref: OS/OS-Process.md#overview
     related: [プロセス状態, ディスパッチ]
 

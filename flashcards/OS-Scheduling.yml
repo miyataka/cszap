@@ -19,7 +19,7 @@ cards:
 
   - id: fcfs
     kind: term
-    front: FCFS (first come, first serve)
+    front: FCFS (first come, first served)
     back: "**到着順**に走らせるポリシー。単純で公平に見える。"
     ref: OS/OS-Scheduling.md#policies
     related: [コンボイ効果, SJF]

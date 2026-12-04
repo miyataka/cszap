@@ -1,0 +1,247 @@
+/* フラッシュカード（docs/flashcards.md）。色は Material の変数に乗せ、ライト・ダークに追従させる。 */
+
+#flashcards-app {
+  --fc-term: #3f51b5;
+  --fc-relation: #00897b;
+  --fc-problem: #e65100;
+  margin-top: 1rem;
+}
+
+[data-md-color-scheme="slate"] #flashcards-app {
+  --fc-term: #9fa8da;
+  --fc-relation: #4db6ac;
+  --fc-problem: #ffb74d;
+}
+
+.fc-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.2rem;
+  align-items: flex-end;
+  margin-bottom: 1rem;
+}
+
+.fc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+  max-width: 100%;
+  font-size: 0.65rem;
+  color: var(--md-default-fg-color--light);
+}
+
+.fc-field select {
+  font: inherit;
+  font-size: 0.75rem;
+  width: 100%;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  padding: 0.3rem 0.5rem;
+  color: var(--md-default-fg-color);
+  background: var(--md-default-bg-color);
+  border: 1px solid var(--md-default-fg-color--lighter);
+  border-radius: 0.2rem;
+}
+
+.fc-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.9rem;
+  font-size: 0.75rem;
+}
+
+.fc-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  cursor: pointer;
+}
+
+.fc-card {
+  box-sizing: border-box;
+  min-height: 13rem;
+  padding: 1rem 1.2rem 1.2rem;
+  background: var(--md-default-bg-color);
+  border: 1px solid var(--md-default-fg-color--lighter);
+  border-left: 0.3rem solid var(--fc-accent, var(--md-default-fg-color--lighter));
+  border-radius: 0.3rem;
+  box-shadow: var(--md-shadow-z1);
+  cursor: pointer;
+}
+
+.fc-card:focus-visible {
+  outline: 2px solid var(--md-accent-fg-color);
+  outline-offset: 2px;
+}
+
+.fc-card.fc-kind-term { --fc-accent: var(--fc-term); }
+.fc-card.fc-kind-relation { --fc-accent: var(--fc-relation); }
+.fc-card.fc-kind-problem { --fc-accent: var(--fc-problem); }
+
+.fc-card.fc-empty,
+.fc-card.fc-done {
+  cursor: default;
+  text-align: center;
+}
+
+.fc-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.8rem;
+  font-size: 0.65rem;
+  color: var(--md-default-fg-color--light);
+}
+
+.fc-badge {
+  padding: 0.05rem 0.5rem;
+  font-weight: 700;
+  color: var(--fc-accent);
+  border: 1px solid var(--fc-accent);
+  border-radius: 1rem;
+}
+
+.fc-mark {
+  margin-left: auto;
+}
+
+.fc-mark-known::before { content: "✓ "; }
+
+.fc-front {
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.fc-card.is-flipped .fc-front {
+  font-size: 0.8rem;
+  color: var(--md-default-fg-color--light);
+  padding-bottom: 0.6rem;
+  border-bottom: 1px dashed var(--md-default-fg-color--lighter);
+}
+
+.fc-tap {
+  margin-top: 2.5rem;
+  font-size: 0.65rem;
+  text-align: right;
+  color: var(--md-default-fg-color--lighter);
+}
+
+.fc-back {
+  margin-top: 0.6rem;
+  font-size: 0.85rem;
+  line-height: 1.8;
+}
+
+.fc-back p { margin: 0.4em 0; }
+.fc-back ul { margin: 0.4em 0; }
+
+.fc-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  font-size: 0.65rem;
+  color: var(--md-default-fg-color--light);
+}
+
+.fc-chip {
+  display: inline-block;
+  margin: 0.1rem 0.25rem 0.1rem 0;
+  padding: 0.05rem 0.45rem;
+  background: var(--md-default-fg-color--lightest);
+  border-radius: 1rem;
+}
+
+.fc-ref {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.fc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.9rem;
+}
+
+.fc-btn {
+  flex: 0 1 7rem;
+  padding: 0.5rem 0.4rem;
+  white-space: nowrap;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--md-default-fg-color);
+  background: var(--md-default-bg-color);
+  border: 1px solid var(--md-default-fg-color--lighter);
+  border-radius: 0.2rem;
+  cursor: pointer;
+}
+
+.fc-btn:hover:not(:disabled) {
+  border-color: var(--md-accent-fg-color);
+  color: var(--md-accent-fg-color);
+}
+
+.fc-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.fc-btn.fc-known {
+  color: var(--md-primary-bg-color);
+  background: var(--md-primary-fg-color);
+  border-color: var(--md-primary-fg-color);
+}
+
+.fc-btn.fc-known:hover:not(:disabled) {
+  color: var(--md-primary-bg-color);
+  opacity: 0.85;
+}
+
+.fc-progress {
+  margin-top: 0.7rem;
+  font-size: 0.7rem;
+  text-align: center;
+  color: var(--md-default-fg-color--light);
+}
+
+.fc-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  font-size: 0.65rem;
+  color: var(--md-default-fg-color--light);
+}
+
+.fc-link {
+  padding: 0;
+  font: inherit;
+  color: var(--md-default-fg-color--light);
+  text-decoration: underline;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+@media (hover: none) {
+  .fc-hint { display: none; }
+}
+
+/* 「まだ・めくる・覚えた」は狭い画面でも 1 行に並べる */
+#flashcards-app > .fc-actions {
+  flex-wrap: nowrap;
+}
+
+#flashcards-app > .fc-actions .fc-btn {
+  flex: 1 1 0;
+  max-width: 8rem;
+}

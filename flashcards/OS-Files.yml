@@ -1,0 +1,156 @@
+unit: OS-Files
+category: OS
+title: ファイルシステムAPIと実装
+cards:
+  # ---- term ----
+  - id: file
+    kind: term
+    front: ファイル (file)
+    back: 補助記憶上に永続化された、**名前を持つデータのまとまり**への抽象。どのブロックにどう散らばって格納されているかをアプリケーションから隠す。
+    ref: OS/OS-Files.md#file-concept
+    related: [メタデータ, ディレクトリ]
+  - id: metadata
+    kind: term
+    front: メタデータ (metadata)
+    back: 「データについてのデータ」。サイズ・作成/更新日時・所有者・権限・データブロックへのポインタなど。
+    ref: OS/OS-Files.md#file-concept
+    related: [inode, ファイル]
+  - id: inode
+    kind: term
+    front: inode
+    back: Unix 系で、ファイルのメタデータをまとめて持つ構造。inode 番号は、そのファイルシステムの中で実体を特定する識別子になる。
+    ref: OS/OS-Files.md#file-concept
+    related: [メタデータ, ハードリンク, ディレクトリ]
+  - id: mount
+    kind: term
+    front: マウント (mount)
+    back: 個別のファイルシステムを、既存のディレクトリツリーの特定の場所（**マウントポイント**）に接ぎ木して、1 本の名前空間に見せる操作。
+    ref: OS/OS-Files.md#mount-access-sharing
+    related: [マウントポイント, 名前空間]
+  - id: contiguous-allocation
+    kind: term
+    front: 連続割り当て (contiguous allocation)
+    back: ファイルを**連続したブロック範囲**に丸ごと置く方式。先頭ブロック番号と長さだけで済み、順次アクセスもランダムアクセスも高速である。
+    ref: OS/OS-Files.md#allocation-methods
+    related: [外部断片化, 連結割り当て, 索引割り当て]
+  - id: linked-allocation
+    kind: term
+    front: 連結割り当て (linked allocation)
+    back: 各ブロックが**次のブロックへのポインタ**を持ち、鎖のようにつながる方式。外部断片化が起きず、空きブロックをどこからでも継ぎ足せる。
+    ref: OS/OS-Files.md#allocation-methods
+    related: [連続割り当て, FAT, 連結リスト]
+  - id: fat
+    kind: term
+    front: ファイル割り当てテーブル (FAT)
+    back: 連結割り当てのポインタを、各ブロック内ではなく**専用のテーブルに集約**して持つ方式。
+    ref: OS/OS-Files.md#allocation-methods
+    related: [連結割り当て, 索引割り当て]
+  - id: indexed-allocation
+    kind: term
+    front: 索引割り当て (indexed allocation)
+    back: ファイルごとに**索引ブロック**を持ち、そこにデータブロックへのポインタを集約する方式。ランダムアクセスが高速で、大きなファイルには多段索引で対応する。
+    ref: OS/OS-Files.md#allocation-methods
+    related: [inode, 連続割り当て, 連結割り当て]
+  - id: internal-fragmentation
+    kind: term
+    front: 内部断片化 (internal fragmentation)
+    back: ブロック単位で切り出すために、ファイル末尾の端数ブロックに出る無駄。どの割り当て方式でも起こる。
+    ref: OS/OS-Files.md#allocation-methods
+    related: [外部断片化]
+  - id: directory
+    kind: term
+    front: ディレクトリ (directory)
+    back: ファイル名から、そのファイルの位置（またはメタデータの在り処）への対応を持つもの。それ自体も特殊なファイルである。
+    ref: OS/OS-Files.md#directory-structures
+    related: [inode, 木構造, パス]
+  - id: hard-link
+    kind: term
+    front: ハードリンク (hard link)
+    back: 「**同じ inode を指す複数の名前**」を許す仕組み。名前と実体を分離した設計の恩恵を体現している。
+    ref: OS/OS-Files.md#directory-structures
+    related: [inode, シンボリックリンク, 非巡回グラフ]
+  - id: bit-table
+    kind: term
+    front: ビットテーブル（ビットベクトル） (bit table)
+    back: 全ブロックに対応する **1 ビットずつ**のビット列で、空き/使用中を表す空き領域管理の方式。連続した空き領域をビット列の走査で見つけやすい。
+    ref: OS/OS-Files.md#free-space-management
+    related: [リンク方式, 連続割り当て]
+
+  # ---- relation ----
+  - id: rel-fs-overview
+    kind: relation
+    front: マウントからディスクブロックまで、ファイルシステムの各部はどうつながる？
+    back: マウントで複数の FS を 1 つの**名前空間**に接ぐ。パスをたどって inode（**ファイル概念**）に着き、そこからのポインタが**割り当て方式**でデータブロックにつながる。割り当ては**空き領域管理**に空きブロックを要求する。
+    ref: OS/OS-Files.md#overview
+    related: [マウント, inode, 割り当て方式, 空き領域管理]
+  - id: rel-allocation-allocator
+    kind: relation
+    front: ファイルの割り当て方式と、メモリのアロケータの関係は？
+    back: 同型の問題である。対象が「RAM のバイト範囲」から「ディスクのブロック」に変わっただけで、**可変長の要求を有限の物理資源に割り当てる**という本質は変わらない。
+    ref: OS/OS-Files.md#allocation-methods
+    related: [アロケータ, フリーリスト, 連続割り当て]
+  - id: rel-allocation-free-space
+    kind: relation
+    front: 割り当て方式の選択と、空き領域管理の方式の選択はどうつながる？
+    back: 表裏一体である。連続割り当てを多用するなら、連続した空き範囲を素早く見つけられる**ビットテーブル**が有利。連結・索引割り当て中心なら「1 個くれればよい」ので、**リンク方式**でも困りにくい。
+    ref: OS/OS-Files.md#free-space-management
+    related: [ビットテーブル, リンク方式, 連続割り当て]
+  - id: rel-name-inode
+    kind: relation
+    front: ファイルの名前と inode 番号の関係は？
+    back: ファイルを特定する手段の **2 層構造**である。名前は人間向けで、パス経由でディレクトリを辿って解決する。inode 番号などの識別子は、OS 内部で実体を特定する（inode 番号が一意なのは 1 つのファイルシステムの中に限られる）。
+    ref: OS/OS-Files.md#directory-structures
+    related: [inode, ディレクトリ, ハードリンク]
+  - id: rel-file-sharing-ipc
+    kind: relation
+    front: ファイル共有と IPC の関係は？
+    back: ファイル共有は「**永続化された**」IPC とも言える。共有メモリのように同じデータを複数のプロセスが読み書きできるが、揮発性ではなく永続化される（そのぶん速くはない）。メッセージの区切りはなく、宛先もプロセスでなく名前空間上の場所である。
+    ref: OS/OS-Files.md#mount-access-sharing
+    related: [共有メモリ, メッセージパッシング, ロック]
+
+  # ---- problem ----
+  - id: prob-contiguous-fragmentation
+    kind: problem
+    front: 連続割り当てで、ファイルを伸ばせず、空きも細切れになっていく。どうする？
+    back: |
+      **原因**：ファイルが伸びても隣が塞がっていて拡張できず、生成・削除の繰り返しで外部断片化が進む。
+
+      **対応**：連結・索引系の割り当てにする。外部断片化をほぼ免れる。
+    ref: OS/OS-Files.md#allocation-methods
+    related: [連続割り当て, 外部断片化, 索引割り当て]
+  - id: prob-linked-random-access
+    kind: problem
+    front: 連結割り当てのファイルで、途中のブロックを読むのが遅い。どうする？
+    back: |
+      **原因**：n 番目のブロックを読むには、先頭からポインタを n 回辿る必要がある。
+
+      **対応**：ポインタを専用のテーブルに集約する（**FAT**）。鎖をたどる点は同じだが、メモリに載せたテーブルの中だけで済み、ディスクアクセスが減る。**索引割り当て**なら、索引ブロックから n 番目のポインタを直接引ける。
+    ref: OS/OS-Files.md#allocation-methods
+    related: [連結割り当て, FAT, 索引割り当て]
+  - id: prob-name-collision
+    kind: problem
+    front: ファイル名の衝突が避けられない。どうする？
+    back: |
+      **原因**：単一レベルのディレクトリで、全ファイルが 1 つのディレクトリに並んでいる。
+
+      **対応**：ユーザごとに専用ディレクトリを分ける（2 レベル）。さらに、ディレクトリの中にディレクトリを持てる木構造にする。
+    ref: OS/OS-Files.md#directory-structures
+    related: [単一レベル, 2レベル, 木構造]
+  - id: prob-concurrent-write
+    kind: problem
+    front: 複数のプロセスが同じファイルに同時に書き込み、整合性が心配である。どうする？
+    back: |
+      **原因**：ファイル共有では、複数のプロセス・ユーザが同じファイルに同時にアクセスできる。
+
+      **対応**：**ロック**で調整する。advisory は紳士協定的で破っても止まらず、mandatory は OS が強制する。
+    ref: OS/OS-Files.md#mount-access-sharing
+    related: [ファイル共有, ロック]
+  - id: prob-cyclic-links
+    kind: problem
+    front: リンクを使うディレクトリ構造で、誰からも辿れないのに回収されないゴミが残る。どうする？
+    back: |
+      **原因**：リンクに循環まで許すと（一般グラフ）、循環参照のせいで参照カウントだけでは回収できない。
+
+      **対応**：ガベージコレクションのような仕組みを入れる。または非巡回グラフのように、循環参照が起きない範囲にリンクを限る。
+    ref: OS/OS-Files.md#directory-structures
+    related: [一般グラフ, 非巡回グラフ, 参照カウント]

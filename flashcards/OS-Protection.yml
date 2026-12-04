@@ -1,0 +1,176 @@
+unit: OS-Protection
+category: OS
+title: 保護と安全
+cards:
+  # ---- term ----
+  - id: safety
+    kind: term
+    front: 安全 (safety)
+    back: 意図的な攻撃だけでなく、事故・故障・バグまで含めて**危害や損失を出さないこと**を指す広い概念。壊れても安全に止まる・元に戻せることも含む。保護は「意図的な攻撃・不正アクセスから守る」機構を指す。
+    ref: OS/OS-Protection.md#mechanisms-overview
+    related: [保護, バックアップ]
+
+  - id: side-channel
+    kind: term
+    front: サイドチャネル (side channel)
+    back: 共有資源の**「使われ方」から秘密が漏れる**こと。同じ CPU キャッシュを共有する攻撃者が、被害者のメモリアクセスパターンを時間差で観測するキャッシュタイミング攻撃が例。
+    ref: OS/OS-Protection.md#attacks
+    related: [キャッシュタイミング攻撃, 投機実行]
+
+  - id: privilege-escalation
+    kind: term
+    front: 権限昇格 (privilege escalation)
+    back: バグや設定ミスを突いて、**本来与えられていない強い権限を得る**攻撃。一般ユーザからカーネル権限を得るのが典型例。
+    ref: OS/OS-Protection.md#attacks
+    related: [Dirty COW, 保護リング]
+
+  - id: kpti
+    kind: term
+    front: KPTI
+    back: Meltdown の緩和策。投機実行そのものは止めず、**ページテーブルを分離**して、ユーザモードから見えるカーネル空間の実体をほぼゼロにする。Spectre は防げず、変種ごとに別の緩和策が要る。
+    ref: OS/OS-Protection.md#real-vulnerabilities
+    related: [投機実行, Meltdown]
+
+  - id: least-privilege
+    kind: term
+    front: 最小権限の原則 (principle of least privilege)
+    back: 各プロセス・ユーザに**必要最小限の権限だけ**与えること。破られたときの被害を限定する。
+    ref: OS/OS-Protection.md#mitigations
+    related: [多層防御]
+
+  - id: defense-in-depth
+    kind: term
+    front: 多層防御 (defense in depth)
+    back: ASLR・NX ビット・サンドボックスなどを**重ねる**こと。1 枚破られても次の層で止める。
+    ref: OS/OS-Protection.md#mitigations
+    related: [ASLR, NX ビット, サンドボックス]
+
+  - id: mechanism
+    kind: term
+    front: メカニズム (mechanism)
+    back: 「**どうやって**やるか」の仕組み。例はページ保護ビット、権限チェックのフック。
+    ref: OS/OS-Protection.md#policy-mechanism
+    related: [ポリシー, LSM]
+
+  - id: policy
+    kind: term
+    front: ポリシー (policy)
+    back: 「**何を**許すか」の決定。例は「このユーザはこのファイルを読める」。
+    ref: OS/OS-Protection.md#policy-mechanism
+    related: [メカニズム, SELinux, AppArmor]
+
+  - id: protection-rings
+    kind: term
+    front: 保護リング (rings of protection)
+    back: 特権を**同心円状の層**で表したもの。内側ほど強い権限を持つ。
+    ref: OS/OS-Protection.md#rings
+    related: [ring 0, ring 3, ハイパーバイザ]
+
+  - id: authentication
+    kind: term
+    front: 認証 (authentication)
+    back: 「**あなたは誰か**」を確かめること。パスワード・鍵・生体認証を使う。パスワードは平文でなくソルト付きハッシュで保存する。
+    ref: OS/OS-Protection.md#access-control
+    related: [認可, 保護]
+
+  - id: acl
+    kind: term
+    front: ACL (access control list、アクセス制御リスト)
+    back: アクセス制御行列を**資源側**（列）で持つ実装。例は Unix のモードビット `rwxr-xr--`（3 区分だけの簡易版）と、名前付きのユーザやグループごとに書ける拡張 ACL。
+    ref: OS/OS-Protection.md#access-control
+    related: [アクセス制御行列, ケイパビリティ]
+
+  - id: capability
+    kind: term
+    front: ケイパビリティ (capability)
+    back: アクセス制御行列を**主体側**（行）で持つ実装。「持っていること自体が権限」のトークンで、ファイルディスクリプタが例。
+    ref: OS/OS-Protection.md#access-control
+    related: [アクセス制御行列, ACL]
+
+  # ---- relation ----
+  - id: rel-policy-mechanism
+    kind: relation
+    front: ポリシーとメカニズムを分離すると何がうれしい？
+    back: |
+      **仕組みを作り直さずに方針だけ変えられる**。
+      Linux では LSM がフック（メカニズム）を提供し、SELinux や AppArmor がそれぞれのポリシーを載せる。
+    ref: OS/OS-Protection.md#policy-mechanism
+    related: [メカニズム, ポリシー, LSM]
+
+  - id: rel-authn-authz-protection
+    kind: relation
+    front: 認証・認可（アクセス制御）・保護はどうつながる？
+    back: |
+      - 認証は「あなたは誰か」
+      - 認可は「その資源に何をしてよいか」
+      - 保護は、それらを**すり抜けられないようにする実施機構**（モード分離・メモリ保護）
+    ref: OS/OS-Protection.md#access-control
+    related: [認証, アクセス制御行列]
+
+  - id: rel-matrix-acl-capability
+    kind: relation
+    front: アクセス制御行列・ACL・ケイパビリティの関係は？
+    back: |
+      アクセス制御行列（主体 × 資源 → 権限）が概念モデルで、実装が 2 通りに割れる。
+      **ACL** は行列を資源側（列）で、**ケイパビリティ**は主体側（行）で持つ。
+    ref: OS/OS-Protection.md#access-control
+    related: [ACL, ケイパビリティ]
+
+  - id: rel-ring-layers
+    kind: relation
+    front: ring 3・ring 0・ring -1・ring -2 はどうつながる？
+    back: |
+      ring 3（ユーザアプリ）→ ring 0（カーネル）→ ring -1（ハイパーバイザ）→ ring -2（SMM）の順に下の層になる。負の番号は俗称である。
+      ゲスト OS のカーネルも ring 0 で動くが、その下にハイパーバイザがいる。SMM や、別プロセッサの Intel ME / AMD PSP は OS から見えず制御もできない。**自分より下の層は検証できない**。
+    ref: OS/OS-Protection.md#rings
+    related: [保護リング, ハイパーバイザ]
+
+  - id: rel-backup-protection-safety
+    kind: relation
+    front: バックアップは保護と安全のどちらに効く？
+    back: |
+      **両方**に効く。攻撃（ランサムウェア）にも、事故（ディスク故障・誤削除）にも効く。
+      保護と安全はしばしば同じ道具で支えられる。
+    ref: OS/OS-Protection.md#mechanisms-overview
+    related: [保護, 安全, バックアップ]
+
+  # ---- problem ----
+  - id: prob-resource-monopoly
+    kind: problem
+    front: あるプロセスが CPU を手放さない、fork を繰り返す（fork bomb）など、資源を独占している。どうする？
+    back: |
+      **原因**：資源を共有していること自体が攻撃面になる（DoS 的挙動）。
+
+      **対応**：プリエンプションや資源クォータで抑える。
+    ref: OS/OS-Protection.md#attacks
+    related: [プリエンプション, fork bomb]
+
+  - id: prob-meltdown-spectre
+    kind: problem
+    front: ユーザプロセスがカーネルメモリを読めてしまう（Meltdown）。どうする？
+    back: |
+      **原因**：CPU の投機実行の痕跡がキャッシュに残り、タイミング計測で中身が漏れる。
+
+      **対応**：KPTI でページテーブルを分離し、ユーザモードから見えるカーネル空間の実体をほぼゼロにする。代償としてコンテキストスイッチが高コストになる。Spectre は KPTI では防げず、変種ごとに別の緩和策を使う。
+    ref: OS/OS-Protection.md#real-vulnerabilities
+    related: [投機実行, KPTI, サイドチャネル]
+
+  - id: prob-ransomware-backup
+    kind: problem
+    front: ランサムウェアに、バックアップまで暗号化されてしまった。どうする？
+    back: |
+      **原因**：ランサムウェアは接続中のバックアップも暗号化する。
+
+      **対応**：バックアップを定期取得し、オフライン／別系統に保管する。復元の練習までがバックアップである。
+    ref: OS/OS-Protection.md#mitigations
+    related: [バックアップ, 安全]
+
+  - id: prob-eternalblue
+    kind: problem
+    front: ネットワーク越しにカーネル内でコードを実行されてしまう（EternalBlue）。どうする？
+    back: |
+      **原因**：カーネル内ネットワーク処理のバッファ計算ミス。カーネル内のバグは影響が全システムに及ぶ。
+
+      **対応**：パッチを速く適用して既知の穴を塞ぎ続ける。カーネル内で実行されたコードは、ユーザの権限を絞っても封じ込められない。
+    ref: OS/OS-Protection.md#real-vulnerabilities
+    related: [パッチ適用, WannaCry]

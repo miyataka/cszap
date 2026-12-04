@@ -75,6 +75,12 @@ CS2023 の **Body of Knowledge** に登場する用語を、Knowledge Area（KA�
 
     全 KA の主要用語と、それを定義した節へのリンク。
 
+-   :material-cards-outline: **[フラッシュカード](flashcards.md)**
+
+    ---
+
+    用語・用語どうしの関連・よくある課題と対応策を、カテゴリ別にカードで復習する。
+
 -   :material-table-of-contents: **[CS2023 目次](CS2023-目次.md)**
 
     ---

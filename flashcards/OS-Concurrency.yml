@@ -1,0 +1,170 @@
+unit: OS-Concurrency
+category: OS
+title: 並行性
+cards:
+  - id: thread
+    kind: term
+    front: スレッド (thread)
+    back: |
+      **プロセス内の実行流**の抽象で、CPU スケジューリングの単位。同じプロセスのスレッドはアドレス空間を共有し、スタックやレジスタなどの実行文脈は各自で持つ。
+    ref: OS/OS-Concurrency.md#thread-abstraction
+    related: [プロセス, 競合状態]
+  - id: race-condition
+    kind: term
+    front: 競合状態 (race condition)
+    back: |
+      複数の実行流が共有データに同時アクセスし、**結果が実行タイミング（インターリーブ）に依存**してしまう状態。
+    ref: OS/OS-Concurrency.md#race-conditions
+    related: [クリティカルリージョン, スレッド]
+  - id: critical-region
+    kind: term
+    front: クリティカルリージョン (critical region / critical section)
+    back: |
+      共有データに触れる、**同時に 1 つの実行流しか入ってはいけない**コード区間。
+    ref: OS/OS-Concurrency.md#race-conditions
+    related: [競合状態, ミューテックス]
+  - id: deadlock
+    kind: term
+    front: デッドロック (deadlock)
+    back: |
+      複数の実行流が**互いに相手の持つ資源を待ち合って全員停止**する状態。
+    ref: OS/OS-Concurrency.md#deadlock-starvation
+    related: [飢餓, コフマン条件]
+  - id: starvation
+    kind: term
+    front: 飢餓 (starvation)
+    back: |
+      停止はしていないが、特定の実行流が**いつまでも資源をもらえない**状態。
+    ref: OS/OS-Concurrency.md#deadlock-starvation
+    related: [デッドロック]
+  - id: coffman-conditions
+    kind: term
+    front: コフマン条件 (Coffman conditions)
+    back: |
+      デッドロックの必要条件。**相互排除・保持して待機・横取り不可・循環待機**の 4 つがすべて成り立つときだけデッドロックは起こりうる。
+    ref: OS/OS-Concurrency.md#deadlock-conditions
+    related: [デッドロック, 循環待機]
+  - id: spin-lock
+    kind: term
+    front: スピンロック (spin-lock)
+    back: |
+      ロックが取れるまで**ループで回り続ける**（busy-wait）ロック。保持時間が非常に短いロックに向く。単一 CPU では有害。
+    ref: OS/OS-Concurrency.md#multiprocessor-issues
+    related: [ミューテックス, コンテキストスイッチ]
+  - id: reentrancy
+    kind: term
+    front: リエントラント性 (reentrancy)
+    back: |
+      実行の途中で同じ関数が再び呼ばれても**正しく動く**性質。書き換えられるグローバル変数や static な状態に依存しないことが条件。
+    ref: OS/OS-Concurrency.md#multiprocessor-issues
+    related: [割り込みハンドラ]
+  - id: tcb
+    kind: term
+    front: TCB (Thread Control Block)
+    back: |
+      OS が**スレッドごとに管理する**構造。レジスタ退避領域・スタックポインタ・状態・優先度などを持つ。
+    ref: OS/OS-Concurrency.md#thread-lifecycle
+    related: [スレッド]
+  - id: mutex
+    kind: term
+    front: ミューテックスロック (mutex)
+    back: |
+      「**入れるのは 1 人だけ**」の鍵。所有者だけが解錠できる。クリティカルリージョンの相互排除に使う。
+    ref: OS/OS-Concurrency.md#thread-safety
+    related: [セマフォ, 条件変数, クリティカルリージョン]
+  - id: semaphore
+    kind: term
+    front: セマフォ (semaphore)
+    back: |
+      **非負整数カウンタ**と P(wait)/V(signal) 操作。カウンタは今あと何個入れるかを表し、初期値を n にすれば同時に n 個まで入れる。資源プールの空き管理や順序付けに使う。
+    ref: OS/OS-Concurrency.md#thread-safety
+    related: [ミューテックス, 条件変数]
+  - id: condition-variable
+    kind: term
+    front: 条件変数 (condition variable)
+    back: |
+      「**条件が成り立つまで眠り、成り立ったら起こしてもらう**」仕組み。それ自体は排他をしないので必ずミューテックスと組で使い、起きたら条件を確かめ直す。
+    ref: OS/OS-Concurrency.md#thread-safety
+    related: [ミューテックス, セマフォ]
+
+  - id: rel-sharing-to-exclusion
+    kind: relation
+    front: スレッド・共有資源・競合状態・排他制御はどうつながる？
+    back: |
+      スレッドは**アドレス空間を共有**する。共有したデータを書き換えるから、結果がタイミングに依存する**競合状態**が生まれる。それを防ぐのがミューテックスやセマフォによる**排他制御**で、条件変数は条件が成り立つまでの待ち合わせを受け持つ。
+    ref: OS/OS-Concurrency.md#overview
+    related: [スレッド, 競合状態, ミューテックス]
+  - id: rel-process-and-thread
+    kind: relation
+    front: プロセスとスレッドの関係は？
+    back: |
+      プロセスは**資源割り当て・保護の単位**、スレッドはその中の実行流で **CPU スケジューリングの単位**。1 プロセス内の複数スレッドはアドレス空間を共有する。
+    ref: OS/OS-Concurrency.md#thread-abstraction
+    related: [プロセス, スレッド]
+  - id: rel-exclusion-and-deadlock
+    kind: relation
+    front: 排他制御と、デッドロック・飢餓の関係は？
+    back: |
+      デッドロックと飢餓は、**排他制御を誤ると生じる新たな問題**。デッドロックは、必要条件のどれか 1 つを崩す緩和策（資源の全順序付け等）で防ぐ。
+    ref: OS/OS-Concurrency.md#overview
+    related: [デッドロック, 飢餓, コフマン条件]
+  - id: rel-multiprocess-vs-multithread
+    kind: relation
+    front: マルチプロセスとマルチスレッドの関係は？
+    back: |
+      並行性を得る 2 つの構え方。マルチプロセスはメモリを**分離**し故障分離が強いが、通信に IPC が要り生成・切替コストが高い。マルチスレッドはメモリを**共有**し速いが、競合状態のリスクがある。
+    ref: OS/OS-Concurrency.md#process-vs-thread
+    related: [プロセス, スレッド, 競合状態]
+  - id: rel-semaphore-and-atomic-instruction
+    kind: relation
+    front: セマフォとハードウェアのアトミック命令の関係は？
+    back: |
+      セマフォは OS プリミティブ（キューへの追加とスリープ）とハードウェアの**アトミック命令**で実装できる。test-and-set や compare-and-swap などのアトミック命令が最下層の土台である。
+    ref: OS/OS-Concurrency.md#thread-safety
+    related: [セマフォ, アトミック命令]
+
+  - id: prob-lost-update
+    kind: problem
+    front: 2 つのスレッドが counter++ を 1 回ずつ実行したのに、値が 1 しか増えていない。どうする？
+    back: |
+      **原因**：`counter++` は「読む → 足す → 書き戻す」の複数ステップに分かれ、その途中でスレッドが切り替わった（競合状態）。
+
+      **対応**：その区間をクリティカルリージョンとし、ミューテックスなどの同期プリミティブで守る。
+    ref: OS/OS-Concurrency.md#race-conditions
+    related: [競合状態, クリティカルリージョン, ミューテックス]
+  - id: prob-lock-order-deadlock
+    kind: problem
+    front: スレッド 1 がロック A を持って B を待ち、スレッド 2 が B を持って A を待って、両方止まっている。どうする？
+    back: |
+      **原因**：待ちの連鎖が輪になっている（循環待機）。
+
+      **対応**：資源に全順序を付け、順番にしか獲得させない（ロック獲得順序の統一）。これは再発を防ぐ予防策で、すでに止まった二者を動かす手段ではない。
+    ref: OS/OS-Concurrency.md#deadlock-conditions
+    related: [デッドロック, 循環待機, コフマン条件]
+  - id: prob-short-lock-sleep-cost
+    kind: problem
+    front: マルチプロセッサで、保持時間が非常に短いロックなのに、待つたびのスリープ／起床が重い。どうする？
+    back: |
+      **原因**：スリープ／起床にはコンテキストスイッチのコストがかかる。
+
+      **対応**：スピンロックを使い、ロックが取れるまでループで回って待つ。
+    ref: OS/OS-Concurrency.md#multiprocessor-issues
+    related: [スピンロック, コンテキストスイッチ]
+  - id: prob-thread-crash-kills-all
+    kind: problem
+    front: 1 つのスレッドがクラッシュすると、プログラム全体が落ちてしまう。どうする？
+    back: |
+      **原因**：マルチスレッドは同一アドレス空間を共有しており、故障分離が弱い。
+
+      **対応**：マルチプロセスにしてメモリを分離する。1 つ落ちても他は無事だが、通信に IPC が要り、生成・切替コストは高くなる。
+    ref: OS/OS-Concurrency.md#process-vs-thread
+    related: [マルチプロセス, マルチスレッド]
+  - id: prob-big-kernel-lock-scaling
+    kind: problem
+    front: カーネルがマルチプロセッサでスケールしない。どうする？
+    back: |
+      **原因**：ビッグカーネルロックで、カーネル全体を 1 つのロックで守っている。
+
+      **対応**：データ構造ごと・部分ごとの細かいロックに分ける。並列性は上がるが、デッドロックのリスクと複雑さが増す。
+    ref: OS/OS-Concurrency.md#kernel-locking
+    related: [ビッグカーネルロック, デッドロック]

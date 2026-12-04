@@ -1,0 +1,162 @@
+unit: OS-Scheduling
+category: OS
+title: スケジューリング
+cards:
+  # ---- term ----
+  - id: preemptive
+    kind: term
+    front: プリエンプティブ (preemptive)
+    back: OS がタイマ割り込みで CPU を**強制的に取り上げる**方式（横取り型）。現代の汎用 OS ほぼすべてが採る。
+    ref: OS/OS-Scheduling.md#preemptive-nonpreemptive
+    related: [ノンプリエンプティブ, タイマ割り込み]
+
+  - id: nonpreemptive
+    kind: term
+    front: ノンプリエンプティブ (non-preemptive)
+    back: タスクが終了・I/O 待ち・yield で**自発的に** CPU を手放す方式（協調的）。実装は単純で、タイマ割り込みが要らない。
+    ref: OS/OS-Scheduling.md#preemptive-nonpreemptive
+    related: [プリエンプティブ]
+
+  - id: fcfs
+    kind: term
+    front: FCFS (first come, first served)
+    back: "**到着順**に走らせるポリシー。単純で公平に見える。"
+    ref: OS/OS-Scheduling.md#policies
+    related: [コンボイ効果, SJF]
+
+  - id: convoy-effect
+    kind: term
+    front: コンボイ効果 (convoy effect)
+    back: FCFS で、**長いジョブの後ろで短いジョブが待たされる**こと。
+    ref: OS/OS-Scheduling.md#policies
+    related: [FCFS]
+
+  - id: sjf
+    kind: term
+    front: SJF (shortest job first)
+    back: "**実行時間が最短のもの**を選ぶポリシー。全ジョブが最初から到着済みなら平均待ち時間を最小化する（その前提での理論的最適）が、実行時間は事前に分からず予測が要る。"
+    ref: OS/OS-Scheduling.md#policies
+    related: [飢餓, FCFS]
+
+  - id: priority-scheduling
+    kind: term
+    front: 優先度スケジューリング (priority scheduling)
+    back: "**優先度が最高のもの**を選ぶポリシー。重要な仕事を先に走らせられる。"
+    ref: OS/OS-Scheduling.md#policies
+    related: [飢餓, エイジング]
+
+  - id: round-robin
+    kind: term
+    front: RR (round robin)
+    back: "**タイムスライスごとに順繰り**に走らせるポリシー。応答性がよく、飢餓しない。"
+    ref: OS/OS-Scheduling.md#policies
+    related: [タイムスライス, FCFS]
+
+  - id: multilevel
+    kind: term
+    front: 多段レベル (multilevel)
+    back: "**複数のキューを性質別**（対話的／バッチ等）に持つポリシー。フィードバック付きなら挙動を見てキュー間を移動させる。設計パラメータが多く複雑。"
+    ref: OS/OS-Scheduling.md#policies
+    related: [RR, 優先度スケジューリング]
+
+  - id: starvation
+    kind: term
+    front: 飢餓 (starvation)
+    back: 特定のタスクが**いつまでも選ばれない**こと。SJF・優先度スケジューリングで起きやすい。
+    ref: OS/OS-Scheduling.md#fairness-starvation
+    related: [エイジング, 公平性]
+
+  - id: fairness
+    kind: term
+    front: 公平性 (fairness)
+    back: 各タスク（またはユーザ・グループ）が**妥当な割合で CPU を得られる**こと。fair-share スケジューリングはユーザやグループ単位で配分する。
+    ref: OS/OS-Scheduling.md#fairness-starvation
+    related: [飢餓]
+
+  - id: smp
+    kind: term
+    front: SMP (Symmetric Multi-Processor)
+    back: "**全 CPU が対等**で、どの CPU でもどのタスクも走れる構成。対になるのは役割固定の非対称。"
+    ref: OS/OS-Scheduling.md#smp-cache
+    related: [プロセッサ親和性, 負荷分散]
+
+  - id: processor-affinity
+    kind: term
+    front: プロセッサ親和性 (affinity)
+    back: タスクを**前回と同じ CPU で走らせる**と、キャッシュに残ったデータ（温かいキャッシュ）を再利用できる、という性質を考慮したスケジューリング。
+    ref: OS/OS-Scheduling.md#smp-cache
+    related: [SMP, 負荷分散]
+
+  # ---- relation ----
+  - id: rel-scheduling-flow
+    kind: relation
+    front: ready キュー・スケジューラ・ディスパッチャ・CPU はどうつながる？
+    back: |
+      ready キューから**スケジューラ**がポリシーに従って次のタスクを選び、**ディスパッチャ**が CPU に載せて running にする。
+      タイマ割り込み（プリエンプション）で ready キューへ戻り、I/O 要求で waiting になって、I/O 完了で ready キューへ戻る。
+    ref: OS/OS-Scheduling.md#overview
+    related: [ディスパッチャ, プリエンプティブ]
+
+  - id: rel-scheduler-types
+    kind: relation
+    front: 短期・中期・長期スケジューラはどう違う？
+    back: |
+      - 短期は ready キューから**次に走らせるタスク**を選ぶ（ミリ秒単位）
+      - 中期はメモリが苦しいとき**プロセスを丸ごと退避・復帰**させる
+      - 長期は**システムに受け入れるジョブ数**（多重度）を制御する
+    ref: OS/OS-Scheduling.md#scheduler-types
+    related: [I/O スケジューラ, スワップアウト]
+
+  - id: rel-affinity-load-balancing
+    kind: relation
+    front: プロセッサ親和性と負荷分散の関係は？
+    back: |
+      **トレードオフ**の関係にある。
+      同じ CPU で走らせれば温かいキャッシュを再利用できるが、特定 CPU だけ忙しいと負荷分散が要る。別の CPU へ移すとキャッシュを温め直すコストがかかる。
+    ref: OS/OS-Scheduling.md#smp-cache
+    related: [SMP, キャッシュコヒーレンス]
+
+  - id: rel-rr-timeslice
+    kind: relation
+    front: RR のタイムスライスの長さと挙動の関係は？
+    back: スライスが**短いと切替コストが増え**、**長いと FCFS に近づく**。
+    ref: OS/OS-Scheduling.md#policies
+    related: [RR, FCFS]
+
+  - id: rel-starvation-elsewhere
+    kind: relation
+    front: 飢餓とスケジューリング以外の仕組みの関係は？
+    back: 飢餓はスケジューリング固有ではない。**ディスク要求スケジューリングやセマフォの待ち行列**でも同じ構造で現れる。
+    ref: OS/OS-Scheduling.md#fairness-starvation
+    related: [飢餓, セマフォ]
+
+  # ---- problem ----
+  - id: prob-runaway-task
+    kind: problem
+    front: 1 つの暴走タスクが CPU を手放さず、全体が止まっている。どうする？
+    back: |
+      **原因**：ノンプリエンプティブでは、タスクが自発的に手放すまで CPU が空かない。
+
+      **対応**：プリエンプティブにして、OS がタイマ割り込みで強制的に CPU を取り上げる。
+    ref: OS/OS-Scheduling.md#preemptive-nonpreemptive
+    related: [ノンプリエンプティブ, プリエンプティブ]
+
+  - id: prob-low-priority-starvation
+    kind: problem
+    front: 低優先度のタスクがいつまでも選ばれない。どうする？
+    back: |
+      **原因**：優先度スケジューリングは優先度が最高のものを選ぶので、低優先度が飢餓しうる。
+
+      **対応**：エイジングで、待つほど優先度を上げる。
+    ref: OS/OS-Scheduling.md#policies
+    related: [飢餓, エイジング]
+
+  - id: prob-few-hardware-timers
+    kind: problem
+    front: タイムスライス・タイムアウト・sleep() など無数のタイマが要るのに、タイマが足りない。どうする？
+    back: |
+      **原因**：ハードウェアタイマは有限個（1 個のことも多い）しかない。
+
+      **対応**：タイマ要求を満了時刻順のデータ構造で持ち、ハードウェアタイマは最も近い満了時刻にセットする。割り込みが来たら満了分を処理し、次の満了時刻で再セットする。
+    ref: OS/OS-Scheduling.md#timers
+    related: [タイマホイール, 優先度キュー]

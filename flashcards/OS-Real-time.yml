@@ -1,0 +1,189 @@
+unit: OS-Real-time
+category: OS
+title: リアルタイム・組込みシステム
+cards:
+  - id: real-time-system
+    kind: term
+    front: リアルタイムシステム (real-time system)
+    back: |
+      「速いシステム」ではなく、**結果の正しさが「値」だけでなく「間に合ったか」にも依存する**システム。平均性能ではなく最悪ケースの保証が問われる。
+    ref: OS/OS-Real-time.md#what-is-realtime
+    related: [デッドライン, 予測可能性, 組込みシステム]
+
+  - id: low-latency
+    kind: term
+    front: 低遅延 (low-latency)
+    back: |
+      **明示的なデッドラインはない**が、応答は速いほどよい区分。遅れても品質・体感が下がるだけ。例は対話的 UI、ゲーム。
+    ref: OS/OS-Real-time.md#hard-soft-lowlatency
+    related: [ソフトリアルタイム, ハードリアルタイム]
+
+  - id: soft-real-time
+    kind: term
+    front: ソフトリアルタイム (soft real-time)
+    back: |
+      デッドラインはあるが、**たまに逃しても致命的ではない**区分。遅れは品質劣化（コマ落ち・音飛び）として現れる。
+    ref: OS/OS-Real-time.md#hard-soft-lowlatency
+    related: [低遅延, ハードリアルタイム]
+
+  - id: hard-real-time
+    kind: term
+    front: ハードリアルタイム (hard real-time)
+    back: |
+      デッドラインを逃すこと＝**システムの故障**となる区分。物理的損害・人命に関わりうる。例はエアバッグ、航空機の飛行制御。
+    ref: OS/OS-Real-time.md#hard-soft-lowlatency
+    related: [ソフトリアルタイム, WCET]
+
+  - id: wcet
+    kind: term
+    front: 最悪実行時間 (WCET)
+    back: |
+      ハードリアルタイムで設計の中心になる見積もり。「平均は速いが稀に遅い」は許されないため、**最悪の場合の実行時間**を見積もって保証する。
+    ref: OS/OS-Real-time.md#hard-soft-lowlatency
+    related: [ハードリアルタイム, 予測可能性]
+
+  - id: rms
+    kind: term
+    front: レート単調スケジューリング (RMS, rate-monotonic)
+    back: |
+      **周期が短いタスクほど高優先度**にする方式。固定優先度。
+    ref: OS/OS-Real-time.md#rt-scheduling
+    related: [EDF, 周期タスク]
+
+  - id: edf
+    kind: term
+    front: 最早デッドライン優先 (EDF, earliest deadline first)
+    back: |
+      **デッドラインが近いタスクを最優先**にする方式。動的優先度。
+    ref: OS/OS-Real-time.md#rt-scheduling
+    related: [RMS, デッドライン]
+
+  - id: schedulability-analysis
+    kind: term
+    front: スケジューラビリティ解析 (schedulability analysis)
+    back: |
+      **与えたタスク集合がデッドラインを守れるかを、事前に数学的に判定する**手続き。周期・最悪実行時間が既知で互いに独立などの前提を満たせば、利用率が一定以下であることだけで保証を示せる。
+    ref: OS/OS-Real-time.md#rt-scheduling
+    related: [周期タスク, RMS, EDF]
+
+  - id: priority-inversion
+    kind: term
+    front: 優先度逆転 (priority inversion)
+    back: |
+      低優先度タスクがロックを握ったまま中優先度に横取りされ、**そのロックを待つ高優先度タスクまで止まる**現象。
+    ref: OS/OS-Real-time.md#rt-scheduling
+    related: [優先度継承, ロック競合]
+
+  - id: interrupt-latency
+    kind: term
+    front: 割り込み遅延 (interrupt latency)
+    back: |
+      **割り込み発生からハンドラ実行開始まで**の遅延。割り込み禁止区間が長いと伸びる。
+    ref: OS/OS-Real-time.md#latency-sources
+    related: [ディスパッチ遅延, 割り込み禁止区間]
+
+  - id: dispatch-latency
+    kind: term
+    front: ディスパッチ遅延 (dispatch latency)
+    back: |
+      スケジューラが切替を決めてから、**実際にタスクが走るまで**の遅延。
+    ref: OS/OS-Real-time.md#latency-sources
+    related: [割り込み遅延, コンテキストスイッチ]
+
+  - id: rtos
+    kind: term
+    front: リアルタイム OS (RTOS)
+    back: |
+      遅延の**最悪値を小さく・予測可能に**するよう設計されたカーネル。短い割り込み禁止区間、プリエンプティブルカーネル、優先度継承付きロックなどを備える。
+    ref: OS/OS-Real-time.md#latency-sources
+    related: [割り込み遅延, ディスパッチ遅延, 優先度継承]
+
+  - id: rel-three-classes
+    kind: relation
+    front: 低遅延・ソフトリアルタイム・ハードリアルタイムはどうつながる？
+    back: |
+      どれも応答の遅れを気にするが、**デッドラインの有無と、逃したときの扱い**が違う。
+
+      - 低遅延：明示的なデッドラインがなく、遅れても体感が下がるだけ
+      - ソフト：たまに逃しても品質劣化で済む
+      - ハード：逃すこと＝システムの故障
+    ref: OS/OS-Real-time.md#hard-soft-lowlatency
+    related: [デッドライン, WCET]
+
+  - id: rel-latency-chain
+    kind: relation
+    front: 事象発生から応答までに、遅延はどうつながる？
+    back: |
+      事象発生 → **割り込み遅延** → **ディスパッチ遅延** → 実行 → 応答 の順に並ぶ。
+
+      実行中にもキャッシュミス・ページフォルトなどの変動が乗り、その合計がデッドラインに間に合うかが問われる。
+    ref: OS/OS-Real-time.md#latency-sources
+    related: [割り込み遅延, ディスパッチ遅延, デッドライン]
+
+  - id: rel-rms-vs-edf
+    kind: relation
+    front: RMS と EDF の関係は？
+    back: |
+      どちらもデッドラインを守るための代表的なスケジューリング方式。
+
+      **RMS** は周期が短いタスクほど高優先度にする**固定優先度**、**EDF** はデッドラインが近いタスクを最優先にする**動的優先度**。
+    ref: OS/OS-Real-time.md#rt-scheduling
+    related: [RMS, EDF, スケジューラビリティ解析]
+
+  - id: rel-rt-vs-general-scheduling
+    kind: relation
+    front: リアルタイムのスケジューリングと汎用 OS のスケジューリングの関係は？
+    back: |
+      汎用 OS は「公平性・スループット」を目指すが、リアルタイムは**デッドラインを守る**ことを目指す。
+
+      そのため優先度ベースのプリエンプションが基本になり、重要なタスクが来たら即座に CPU を明け渡させる（協調式や静的スケジュールで期限を守る設計もある）。
+    ref: OS/OS-Real-time.md#rt-scheduling
+    related: [プリエンプション, EDF, RMS]
+
+  - id: rel-realtime-and-embedded
+    kind: relation
+    front: リアルタイムシステムと組込みシステムの関係は？
+    back: |
+      組込みシステムは、**資源制約（CPU・メモリ・電力）の中で**リアルタイム性を実現することが多い。そのため両者はセットで語られる。
+    ref: OS/OS-Real-time.md#what-is-realtime
+    related: [組込みシステム, 予測可能性]
+
+  - id: prob-priority-inversion-fix
+    kind: problem
+    front: 高優先度タスクが、ロック待ちで止まったまま動かない。どうする？
+    back: |
+      **原因**：低優先度タスクがロックを握ったまま、中優先度タスクに CPU を横取りされている（優先度逆転）。
+
+      **対応**：**優先度継承**などで緩和する。
+    ref: OS/OS-Real-time.md#rt-scheduling
+    related: [優先度逆転, 優先度継承]
+
+  - id: prob-page-fault-jitter
+    kind: problem
+    front: リアルタイムタスクの実行時間が、メモリアクセスのせいで予測できない。どうする？
+    back: |
+      **原因**：デマンドページングによるページフォルトの遅延が予測不能である。
+
+      **対応**：必要なページを事前に読み込ませて**ロック（ピン留め）**し、常駐を保証する。静的に割り当てただけでは、最初のアクセスでフォルトしうる。
+    ref: OS/OS-Real-time.md#rt-memory-disk
+    related: [デマンドページング, ページフォルト]
+
+  - id: prob-disk-worst-case
+    kind: problem
+    front: ディスク I/O の平均は速いが、最悪の応答時間を保証できない。どうする？
+    back: |
+      **原因**：要求の並べ替えやキャッシュは平均を改善するだけで、最悪は保証しない。
+
+      **対応**：**デッドライン付き I/O スケジューリング**を使う。または、そもそも機械的ディスクを避ける設計にする。
+    ref: OS/OS-Real-time.md#rt-memory-disk
+    related: [予測可能性, デッドライン]
+
+  - id: prob-long-interrupt-latency
+    kind: problem
+    front: 割り込みが起きてからハンドラが動き出すまでの時間が伸びている。どうする？
+    back: |
+      **原因**：割り込み禁止区間が長い。
+
+      **対応**：RTOS のように、**割り込み禁止区間を短く**設計したカーネルを使う。
+    ref: OS/OS-Real-time.md#latency-sources
+    related: [割り込み遅延, RTOS]

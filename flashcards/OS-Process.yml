@@ -1,0 +1,163 @@
+unit: OS-Process
+category: OS
+title: プロセスモデル
+cards:
+  # ---- term ----
+  - id: process
+    kind: term
+    front: プロセス (process)
+    back: "**実行中のプログラム**。OS はプロセスごとに「自分だけが計算機を使っている」ような幻想を与え、各プロセスは自分のアドレス空間を持つ。"
+    ref: OS/OS-Process.md#process-as-virtualization
+    related: [スレッド, アドレス空間]
+
+  - id: thread
+    kind: term
+    front: スレッド (thread)
+    back: "**プロセス内の実行流**。アドレス空間を共有し、スタックやレジスタなどの実行文脈は個別に持つ。"
+    ref: OS/OS-Process.md#process-as-virtualization
+    related: [プロセス, スタック]
+
+  - id: pcb
+    kind: term
+    front: PCB (Process Control Block)
+    back: OS が**プロセスごとに持つ管理情報**。PID・状態・保存レジスタ・アドレス空間情報・開いているファイル・優先度などを収める。
+    ref: OS/OS-Process.md#process-as-virtualization
+    related: [コンテキストスイッチ, ready キュー]
+
+  - id: stack
+    kind: term
+    front: スタック (stack)
+    back: "**関数呼び出しフレーム**（ローカル変数・戻りアドレス）を置く領域。典型的な配置では下へ伸び、関数リターンで自動解放される。"
+    ref: OS/OS-Process.md#memory-layout
+    related: [ヒープ, スレッド]
+
+  - id: heap
+    kind: term
+    front: ヒープ (heap)
+    back: "`malloc` / `new` による**動的確保**の領域。典型的な配置では上へ伸び、明示的に解放するまで生きる。"
+    ref: OS/OS-Process.md#memory-layout
+    related: [スタック, 断片化]
+
+  - id: static-linking
+    kind: term
+    front: 静的リンク (static linking)
+    back: ライブラリのコードを実行ファイルに**埋め込む**方式。単体で動くが、ファイルが大きくなる。
+    ref: OS/OS-Process.md#loading-linking
+    related: [動的リンク]
+
+  - id: dynamic-linking
+    kind: term
+    front: 動的リンク (dynamic linking)
+    back: 実行時（ロード時）に**共有ライブラリを割り付けて参照を解決する**方式。同じライブラリのテキスト領域を全プロセスで物理的に共有でき、メモリ効率がよい。
+    ref: OS/OS-Process.md#loading-linking
+    related: [静的リンク, 共有ライブラリ]
+
+  - id: fork
+    kind: term
+    front: fork
+    back: Unix で、**自分の複製を作る**操作。exec と組み合わせて新プログラムを起動する。
+    ref: OS/OS-Process.md#loading-linking
+    related: [exec]
+
+  - id: exec
+    kind: term
+    front: exec
+    back: Unix で、**自分のアドレス空間を新しい実行ファイルで置き換える**操作。
+    ref: OS/OS-Process.md#loading-linking
+    related: [fork, ローダ]
+
+  - id: dispatch
+    kind: term
+    front: ディスパッチ (dispatch)
+    back: スケジューラが選んだタスクに、**実際に CPU を渡す**動作。
+    ref: OS/OS-Process.md#dispatch-context-switch
+    related: [コンテキストスイッチ, スケジューラ]
+
+  - id: context-switch
+    kind: term
+    front: コンテキストスイッチ (context switch)
+    back: 走行中タスクのレジスタ・PC を PCB に**保存**し、次タスクの PCB から**復元**して切り替えること。プロセスが変わるならアドレス空間も切り替える。
+    ref: OS/OS-Process.md#dispatch-context-switch
+    related: [PCB, ディスパッチ]
+
+  - id: signal
+    kind: term
+    front: シグナル (signal)
+    back: "**非同期にイベントを通知**する IPC。`SIGINT`・`SIGKILL` など。「通知」専用で、データはほぼ運べない。"
+    ref: OS/OS-Process.md#ipc
+    related: [IPC, 割り込み]
+
+  # ---- relation ----
+  - id: rel-state-transitions
+    kind: relation
+    front: プロセスの状態（生成・ready・running・待機・終了）はどうつながる？
+    back: |
+      生成されると ready に入り、ready ⇄ running を行き来する。running からは待機 (waiting) か終了 (terminated) へ進む。
+      ready から running へはディスパッチ、running から ready へはタイムスライス切れ、running から待機へは I/O・ロック待ちで移り、待ちが解けると ready に戻る。終了へは running から終了処理で移る。
+    ref: OS/OS-Process.md#overview
+    related: [プロセス状態, ディスパッチ]
+
+  - id: rel-process-thread
+    kind: relation
+    front: プロセスとスレッドの関係は？
+    back: |
+      **分離の単位 = プロセス、実行の単位 = スレッド**。
+      スレッドはスタックなどの実行文脈だけ各自持ち、アドレス空間は共有する。スレッド間のデータ共有が「速いが危険」なのはこのためである。
+    ref: OS/OS-Process.md#process-as-virtualization
+    related: [プロセス, スレッド, スタック]
+
+  - id: rel-source-to-process
+    kind: relation
+    front: ソース・オブジェクトファイル・実行ファイル・プロセスはどうつながる？
+    back: |
+      ソースを**コンパイル**してオブジェクトファイルに、**リンク**して実行ファイル（ELF / PE）にし、**ローダ**（exec）がプロセスのアドレス空間に載せる。
+      共有ライブラリは動的リンクで実行時に解決される。
+    ref: OS/OS-Process.md#loading-linking
+    related: [exec, 動的リンク]
+
+  - id: rel-pcb-queues
+    kind: relation
+    front: PCB と ready キュー・待ちキューの関係は？
+    back: 多数のタスクは**状態別のキュー**（ready キュー、デバイスごとの待ちキュー）に PCB をつないで管理する。スケジューリングの ready キューはその 1 つである。
+    ref: OS/OS-Process.md#process-as-virtualization
+    related: [PCB, ready キュー]
+
+  - id: rel-shared-memory-message-passing
+    kind: relation
+    front: 共有メモリとメッセージパッシングはどう違う？
+    back: |
+      - 共有メモリは同じ物理ページを複数プロセスの空間に割り付ける。コピー不要で**最速**だが、同期は自前
+      - メッセージパッシングはカーネル経由で送受信する（通常の読み書きではコピーあり）。同期が仕組みに内蔵され**安全**
+    ref: OS/OS-Process.md#ipc
+    related: [IPC, パイプ, ソケット]
+
+  # ---- problem ----
+  - id: prob-static-link-update
+    kind: problem
+    front: ライブラリを更新（セキュリティパッチなど）するたびに、プログラムの再リンクが要る。どうする？
+    back: |
+      **原因**：静的リンクで、ライブラリのコードを実行ファイルに埋め込んでいる。
+
+      **対応**：動的リンクにすれば、ライブラリだけ更新できる。代償は起動時の解決コストと「入れ替わり」のリスク。
+    ref: OS/OS-Process.md#loading-linking
+    related: [静的リンク, 動的リンク]
+
+  - id: prob-process-switch-cost
+    kind: problem
+    front: タスクの切替が重い。どうする？
+    back: |
+      **原因**：プロセスが変わるコンテキストスイッチでは、アドレス空間の切り替えが要る。
+
+      **対応**：同一プロセス内のスレッド切替なら、アドレス空間の切り替えが不要なぶん軽い。
+    ref: OS/OS-Process.md#dispatch-context-switch
+    related: [コンテキストスイッチ, スレッド]
+
+  - id: prob-ipc-bulk-data
+    kind: problem
+    front: プロセス間で大量のデータを高頻度でやりとりしたい。パイプやソケットの通常の読み書きではコピーが入る。どうする？
+    back: |
+      **原因**：メッセージパッシングはカーネル経由で送受信し、通常の読み書きではコピーが入る。
+
+      **対応**：共有メモリ＋同期プリミティブを使う。コピー不要で最速だが、同期は自前で行う。
+    ref: OS/OS-Process.md#ipc
+    related: [共有メモリ, メッセージパッシング]

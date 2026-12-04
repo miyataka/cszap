@@ -1,0 +1,199 @@
+unit: OS-Virtualization
+category: OS
+title: 仮想化
+cards:
+  - id: virtualization
+    kind: term
+    front: 仮想化 (virtualization)
+    back: |
+      1つの物理資源を、**複数の独立した論理インスタンスに見せる**技術。目的は大きく「保護」と「性能の予測可能性」の2つ。
+    ref: OS/OS-Virtualization.md#isolation-protection
+    related: [ハイパーバイザ, ノイジーネイバー問題]
+
+  - id: hypervisor
+    kind: term
+    front: ハイパーバイザ (hypervisor)
+    back: |
+      **ring -1** の主体。ゲスト OS の下に控えて、全メモリ・全特権命令を最終的に監督する。
+    ref: OS/OS-Virtualization.md#isolation-protection
+    related: [ring -1, ゲスト OS, VT-x/AMD-V]
+
+  - id: nested-paging
+    kind: term
+    front: ネステッドページング (nested paging)
+    back: |
+      ハードウェア支援（Intel EPT / AMD NPT）で、MMU が GPA→HPA 用の第2の変換表も使い、GVA→GPA→HPA の変換を**ハイパーバイザの介入なしに**たどる方式。VM exit が激減する。
+    ref: OS/OS-Virtualization.md#nested-paging
+    related: [シャドウページテーブル, EPT/NPT, VM exit]
+
+  - id: shadow-page-table
+    kind: term
+    front: シャドウページテーブル (shadow page table)
+    back: |
+      ソフトウェアだけで実現する方式。ハイパーバイザがゲストのページテーブルの**書き換えをトラップ**し、GVA→HPA に直結する「影の」ページテーブルを裏で保守する。
+    ref: OS/OS-Virtualization.md#nested-paging
+    related: [ネステッドページング, VM exit]
+
+  - id: paravirtualization
+    kind: term
+    front: 準仮想化 (paravirtualization)
+    back: |
+      ゲストが「仮想化されている」ことを前提に動く方式。I/O では専用の**軽量ドライバ**（`virtio` 等）を使う。大幅に速いが、ゲスト側にドライバが必要。
+    ref: OS/OS-Virtualization.md#virtual-fs-devices
+    related: [フルエミュレーション, パススルー, virtio]
+
+  - id: overlayfs
+    kind: term
+    front: オーバーレイファイルシステム (overlayfs)
+    back: |
+      コンテナで定番の仮想ファイルシステム。イメージの**差分レイヤを Union mount で重ね**、1枚のファイルシステムに見せる。
+    ref: OS/OS-Virtualization.md#virtual-fs-devices
+    related: [コンテナ, Union mount]
+
+  - id: namespaces
+    kind: term
+    front: 名前空間 (namespaces)
+    back: |
+      コンテナの分離の実装の一方。PID・mount・network などの**カーネルの大域資源を、種類ごとに個別に見せる**。
+    ref: OS/OS-Virtualization.md#containers-vs-vms
+    related: [cgroups, コンテナ]
+
+  - id: cgroups
+    kind: term
+    front: コントロールグループ (cgroups)
+    back: |
+      コンテナの分離の実装の一方。CPU・メモリ等の**使用量の制限と計測**を行う。「性能の予測可能性」の実装にあたる。
+    ref: OS/OS-Virtualization.md#containers-vs-vms
+    related: [namespaces, コンテナ, ノイジーネイバー問題]
+
+  - id: memory-ballooning
+    kind: term
+    front: バルーニング (memory ballooning)
+    back: |
+      ハイパーバイザがゲスト内に「風船」ドライバを飼い、**そのドライバにゲスト内でメモリを確保させ、その分のページを回収する**仕組み。どのページを手放すかはゲストのページ置換に任せる（空きが少なければゲストがページアウトする）。
+    ref: OS/OS-Virtualization.md#thrashing-popek-goldberg
+    related: [スラッシング, メモリオーバーコミット, ページ共有]
+
+  - id: sensitive-instruction
+    kind: term
+    front: センシティブ命令 (sensitive instruction)
+    back: |
+      資源の設定を変える（**制御センシティブ**）か、振る舞いが現在のモード・資源設定に依存する（**振る舞いセンシティブ**）命令。
+    ref: OS/OS-Virtualization.md#thrashing-popek-goldberg
+    related: [特権命令, Popek-Goldberg の定理]
+
+  - id: live-migration
+    kind: term
+    front: ライブマイグレーション (live migration)
+    back: |
+      **動作中の VM** のメモリ状態を新しいホストへ段階的にコピーし、ダウンタイムをほぼゼロに抑える技術。
+    ref: OS/OS-Virtualization.md#emulation-isolation-cost
+    related: [移植性, パススルー]
+
+  - id: vm-escape
+    kind: term
+    front: VM エスケープ (VM escape)
+    back: |
+      ゲスト内のコードが、ハイパーバイザや仮想デバイスのエミュレーション層の**バグを突いてホスト側で実行を得る**攻撃。
+    ref: OS/OS-Virtualization.md#escapes-security
+    related: [コンテナエスケープ, エミュレーション層]
+
+  - id: rel-vm-vs-container
+    kind: relation
+    front: 仮想マシンとコンテナの関係は？
+    back: |
+      VM は**ハードウェアごと**仮想化し、各ゲストが自分のカーネルを持つ。分離は強いが OS 全体のブートが要る。
+
+      コンテナは**カーネルを共有**し、プロセスの見え方だけを分離する。起動は軽いが分離は弱い。
+    ref: OS/OS-Virtualization.md#containers-vs-vms
+    related: [ハイパーバイザ, namespaces, cgroups]
+
+  - id: rel-gva-gpa-hpa
+    kind: relation
+    front: GVA・GPA・HPA はどうつながる？
+    back: |
+      ゲスト仮想アドレス (GVA) → ゲスト物理アドレス (GPA) → ホスト物理アドレス (HPA) の**2段階変換**になる。
+
+      ゲスト OS が管理しているつもりの「物理アドレス」は、ハイパーバイザが割り当てたもう1枚の仮想アドレスにすぎない。
+    ref: OS/OS-Virtualization.md#nested-paging
+    related: [ネステッドページング, シャドウページテーブル]
+
+  - id: rel-popek-goldberg-and-vtx
+    kind: relation
+    front: Popek-Goldberg の要件と VT-x/AMD-V の関係は？
+    back: |
+      定理は「**センシティブ命令の集合が特権命令の集合の部分集合**なら trap-and-emulate で効率的に仮想化可能」というもの。
+
+      VT-x/AMD-V は**ゲスト専用の実行モード**を追加した。ゲストは自分用の状態に対して命令を直接実行でき、介入が要る操作だけが（設定に応じて）トラップするので、x86 でもこの要件を満たせるようになった。
+    ref: OS/OS-Virtualization.md#thrashing-popek-goldberg
+    related: [センシティブ命令, 特権命令, バイナリトランスレーション]
+
+  - id: rel-isolation-vs-emulation
+    kind: relation
+    front: 分離とエミュレーションの関係は？
+    back: |
+      **分離**はゲストとホストが同じ命令セット (ISA) で、センシティブな命令だけをトラップし、それ以外はネイティブ速度で走らせる。
+
+      **エミュレーション**は命令を1つずつ解釈・翻訳して実行する。典型的には ISA が異なる場合に使い、大幅に遅いが移植性を生む。
+    ref: OS/OS-Virtualization.md#emulation-isolation-cost
+    related: [ISA, QEMU, 移植性]
+
+  - id: rel-qemu-and-kvm
+    kind: relation
+    front: QEMU と KVM はどうつながる？
+    back: |
+      **KVM**（カーネルモジュール）が VT-x/AMD-V を使って CPU・メモリ仮想化の高速パスを担当し、**QEMU**（ユーザ空間プロセス）が仮想デバイスのエミュレーションとゲストの管理を担当する。
+
+      ポリシー／メカニズムの分離がそのまま現れている。
+    ref: OS/OS-Virtualization.md#hypervisors
+    related: [ハイパーバイザ, VT-x/AMD-V]
+
+  - id: prob-noisy-neighbor
+    kind: problem
+    front: 自分の負荷は一定なのに、隣のテナントの挙動で性能が揺れる。どうする？
+    back: |
+      **原因**：複数のテナントが物理資源を奪い合っている（ノイジーネイバー問題）。
+
+      **対応**：CPU 時間・メモリ量・I/O 帯域に**上限を切って割り当てる**。
+    ref: OS/OS-Virtualization.md#isolation-protection
+    related: [性能の予測可能性, cgroups]
+
+  - id: prob-shadow-paging-vm-exit
+    kind: problem
+    front: シャドウページテーブル方式で、メモリアクセスが非常に高くつく。どうする？
+    back: |
+      **原因**：ゲストがページテーブルを書き換えるたび、また影の表にまだ変換がないアドレスに触れるたびに、VM exit（ハイパーバイザへの制御移譲）が起きて影の表を作り直す。
+
+      **対応**：ハードウェア支援の**ネステッドページング**（EPT / NPT）を使い、変換をハイパーバイザの介入なしに解決する。
+    ref: OS/OS-Virtualization.md#nested-paging
+    related: [シャドウページテーブル, ネステッドページング, VM exit]
+
+  - id: prob-nested-walk-cost
+    kind: problem
+    front: 仮想化環境で、TLB ミス時のページウォークが通常よりずっと重い。どうする？
+    back: |
+      **原因**：ゲストのページテーブルを1段たどるたびに GPA→HPA の変換も要る（4段どうしなら参照は最大24回）。
+
+      **対応**：**huge pages** を使い、ウォーク対象のページテーブルの段数と TLB エントリの消費を減らす。
+    ref: OS/OS-Virtualization.md#nested-paging
+    related: [ネステッドページング, huge pages, TLB]
+
+  - id: prob-vm-thrashing
+    kind: problem
+    front: ホスト側のスワップやゲスト側のページングが連鎖し、全 VM の性能が崩壊している。どうする？
+    back: |
+      **原因**：各ゲストのワーキングセット合計がホストの物理メモリを超えている（仮想化版のスラッシング）。
+
+      **対応**：メモリオーバーコミットを避けるか上限を切る。バルーニングでゲストからページを回収する。ページ共有（KSM 等）で同一内容のページを統合する。
+    ref: OS/OS-Virtualization.md#thrashing-popek-goldberg
+    related: [スラッシング, バルーニング, ページ共有]
+
+  - id: prob-old-x86-not-virtualizable
+    kind: problem
+    front: 旧来の x86 では、純粋な trap-and-emulate で正しく仮想化できない。どうする？
+    back: |
+      **原因**：`POPF` など約17個の命令が、センシティブなのに非特権で、トラップせずに特権モードとは違う動きをする（変更を黙って無視する、本物のマシンの状態を返す）。
+
+      **対応**：実行時に命令列を書き換える**バイナリトランスレーション**で回避する。または VT-x / AMD-V のゲスト専用モードで動かし、介入が要る操作だけをトラップさせる。
+    ref: OS/OS-Virtualization.md#thrashing-popek-goldberg
+    related: [Popek-Goldberg の定理, センシティブ命令, VT-x/AMD-V]

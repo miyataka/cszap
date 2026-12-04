@@ -1,0 +1,197 @@
+unit: OS-Faults
+category: OS
+title: 耐故障性
+cards:
+  - id: reliability
+    kind: term
+    front: 信頼性 (reliability)
+    back: |
+      システムが**故障せずに動き続ける**度合い。指標は MTBF（平均故障間隔）で、長いほど信頼性が高い。
+    ref: OS/OS-Faults.md#reliability-availability
+    related: [可用性, MTBF]
+
+  - id: availability
+    kind: term
+    front: 可用性 (availability)
+    back: |
+      利用者から見て**使いたいときに使える**度合い。`availability = MTBF / (MTBF + MTTR)` と表せる。
+    ref: OS/OS-Faults.md#reliability-availability
+    related: [信頼性, MTBF, MTTR]
+
+  - id: mttr
+    kind: term
+    front: 平均修復時間 (MTTR)
+    back: |
+      Mean Time To Repair/Recovery。故障してから**復旧するまでの平均時間**。これが短ければ、よく壊れても可用性は高く保てる。
+    ref: OS/OS-Faults.md#reliability-availability
+    related: [MTBF, 可用性, フェイルオーバー]
+
+  - id: fault-tolerance
+    kind: term
+    front: 耐故障性 (fault tolerance)
+    back: |
+      信頼性と可用性を**冗長性によって底上げする**設計原則の総称。故障を検出し、影響が利用者に届く前に止める、あるいは吸収する。
+    ref: OS/OS-Faults.md#reliability-availability
+    related: [冗長性, 信頼性, 可用性]
+
+  - id: raid
+    kind: term
+    front: RAID (Redundant Array of Independent Disks)
+    back: |
+      **複数のディスクを組み合わせて冗長性を作る**、代表的なハードウェア（またはソフトウェア）アプローチ。
+    ref: OS/OS-Faults.md#raid
+    related: [ミラーリング, パリティ, 空間的冗長性]
+
+  - id: spatial-redundancy
+    kind: term
+    front: 空間的冗長性 (spatial redundancy)
+    back: |
+      **同じデータ・処理を複数の場所に同時に持つ**こと。RAID のミラーリング、レプリカ、ECC メモリの冗長ビットなど。コストは「余分な資源」。
+    ref: OS/OS-Faults.md#redundancy-types
+    related: [時間的冗長性, RAID, レプリカ]
+
+  - id: temporal-redundancy
+    kind: term
+    front: 時間的冗長性 (temporal redundancy)
+    back: |
+      **同じ処理を時間をずらして繰り返す**こと。通信路の再送、計算のリトライなど。コストは「余分な時間」。
+    ref: OS/OS-Faults.md#redundancy-types
+    related: [空間的冗長性, 再送, リトライ]
+
+  - id: failover
+    kind: term
+    front: フェイルオーバー (failover)
+    back: |
+      冗長化しておいた**予備系に切り替える**こと。
+    ref: OS/OS-Faults.md#implementation-methods
+    related: [冗長性, MTTR, 縮退運転]
+
+  - id: graceful-degradation
+    kind: term
+    front: 縮退運転 (graceful degradation)
+    back: |
+      **一部機能を落としてでも動き続ける**こと。
+    ref: OS/OS-Faults.md#implementation-methods
+    related: [フェイルオーバー, 隔離]
+
+  - id: ecc-memory
+    kind: term
+    front: ECC メモリ (Error-Correcting Code memory)
+    back: |
+      RAM に訂正符号を持たせたもの。**1ビットエラーは自動訂正**し、2ビットエラーは検出だけ行う。
+    ref: OS/OS-Faults.md#error-detection-correction
+    related: [チェックサム, 誤り検出, 誤り訂正]
+
+  - id: fsck
+    kind: term
+    front: ファイルシステム整合性チェック (fsck)
+    back: |
+      起動時に**ファイルシステム全体を走査**し、矛盾（参照されていないブロック、二重に割り当てられたブロック等）を検出・修復するツール。
+    ref: OS/OS-Faults.md#fs-consistency-check
+    related: [ジャーナリング, メタデータ]
+
+  - id: journaling
+    kind: term
+    front: ジャーナリング (journaling)
+    back: |
+      メタデータの変更を**先に専用のログ（ジャーナル）へ記録**してから、実際のディスク領域に反映する方式。クラッシュしてもジャーナルを再生すれば整合性が戻る。
+    ref: OS/OS-Faults.md#journaling
+    related: [fsck, WAL, ログ構造ファイルシステム]
+
+  - id: reliability-vs-availability
+    kind: relation
+    front: 信頼性と可用性の関係は？
+    back: |
+      別物である。よく壊れても MTTR が極めて短ければ可用性は高く、めったに壊れなくても直すのに数日かかれば可用性は低い。
+
+      そのため耐故障性の設計は、多くの場合「壊れないようにする」より**「壊れても素早く戻す」**に軸足を置く。
+    ref: OS/OS-Faults.md#reliability-availability
+    related: [MTBF, MTTR, フェイルオーバー]
+
+  - id: redundancy-detect-recover
+    kind: relation
+    front: 冗長性・検出・回復はどうつながる？
+    back: |
+      故障への対処は 故障発生 → 検出 → 隔離 → 回復 → 動作継続 と流れる。
+
+      **冗長性は検出と回復の両方の材料**になる前提であり、冗長性を持たせるだけでなく、それを使いこなす仕組みが要る。
+    ref: OS/OS-Faults.md#overview
+    related: [空間的冗長性, 時間的冗長性, フェイルオーバー]
+
+  - id: redundancy-choice-realtime
+    kind: relation
+    front: 空間的冗長性と時間的冗長性の使い分けと、リアルタイムシステムの関係は？
+    back: |
+      資源（空間）と時間のどちらに余裕があるかで選ぶ。
+
+      リアルタイムシステムでは、時間的冗長性（リトライ）は**デッドラインを脅かす**ため、空間的冗長性（多重化ハードウェア）が好まれやすい。
+    ref: OS/OS-Faults.md#redundancy-types
+    related: [空間的冗長性, 時間的冗長性, デッドライン]
+
+  - id: journaling-and-wal
+    kind: relation
+    front: ジャーナリングとデータベースの WAL の関係は？
+    back: |
+      発想が同型である。どちらも**「変更前に意図をログへ」**書くことが、回復可能性の鍵になる。
+    ref: OS/OS-Faults.md#journaling
+    related: [ジャーナリング, WAL, ACID]
+
+  - id: redundancy-vs-backup
+    kind: relation
+    front: 冗長化（RAID・レプリケーション）とバックアップの関係は？
+    back: |
+      別レイヤーの対策である。冗長化は**壊れても即座に切り替えられるようにして**可用性を高める。バックアップは**壊れた後に、過去のある時点まで戻す**。
+
+      冗長化はバックアップの代わりにならず、両方を重ねるのが実務の標準。
+    ref: OS/OS-Faults.md#os-self-fault-tolerance
+    related: [RAID, バックアップ, 可用性]
+
+  - id: fs-inconsistent-after-crash
+    kind: problem
+    front: クラッシュ後、ファイルシステムのメタデータが矛盾した状態で残っている。どうする？
+    back: |
+      **原因**：電源断やクラッシュのタイミングが悪く、メタデータが中途半端に更新された。
+
+      **対応**：**fsck** のようなツールでファイルシステム全体を走査し、矛盾を検出・修復する。
+    ref: OS/OS-Faults.md#fs-consistency-check
+    related: [fsck, メタデータ]
+
+  - id: fsck-too-slow
+    kind: problem
+    front: 大容量ディスクで、クラッシュ後の整合性チェックに時間がかかりすぎる。どうする？
+    back: |
+      **原因**：fsck がファイルシステム全体を走査するため、可用性を犠牲にしている。
+
+      **対応**：**ジャーナリング**を使う。変更を先にジャーナルへ記録しておけば、再生するだけで整合性が戻り、全走査が不要になる。
+    ref: OS/OS-Faults.md#journaling
+    related: [fsck, ジャーナリング, 可用性]
+
+  - id: raid5-rebuild-failure
+    kind: problem
+    front: RAID 5 で、リビルド中にもう1台壊れて全損するおそれがある。どうする？
+    back: |
+      **原因**：RAID 5 が耐えられる故障は1台だけで、大容量ディスクではリビルド時間が長期化する。
+
+      **対応**：二重パリティを持つ **RAID 6** にして、2台の故障に耐えられるようにする。
+    ref: OS/OS-Faults.md#raid
+    related: [RAID, パリティ, リビルド]
+
+  - id: bit-flip
+    kind: problem
+    front: メモリ上のデータのビットが化けることがある。どうする？
+    back: |
+      **原因**：宇宙線・電気ノイズなどで、ビットが物理的に化ける。
+
+      **対応**：チェックサムやパリティビットで読み出し時に整合性を検証する。**ECC メモリ**なら1ビットエラーを自動訂正できる。
+    ref: OS/OS-Faults.md#error-detection-correction
+    related: [ECC メモリ, チェックサム]
+
+  - id: raid-is-not-backup
+    kind: problem
+    front: RAID でミラーしていたのに、誤削除やランサムウェアでデータを失った。どうする？
+    back: |
+      **原因**：`rm -rf` やランサムウェアによる暗号化は、ミラーされた側にもそのまま反映される。RAID が強いのはディスクの物理故障だけである。
+
+      **対応**：過去のある時点まで戻せる**バックアップ**を、冗長化と重ねて用意する。
+    ref: OS/OS-Faults.md#os-self-fault-tolerance
+    related: [RAID, バックアップ]

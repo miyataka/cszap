@@ -1,0 +1,158 @@
+unit: OS-Principles
+category: OS
+title: OSの原理
+cards:
+  - id: kernel
+    kind: term
+    front: カーネル (kernel)
+    back: |
+      **OS の中核**。どう構成するかで、モノリシック・階層型・モジュール型・マイクロカーネル・ユニカーネルなどの設計アプローチに分かれる。
+    ref: OS/OS-Principles.md#design-approaches
+    related: [モノリシック, マイクロカーネル]
+  - id: monolithic
+    kind: term
+    front: モノリシック (monolithic)
+    back: |
+      **全 OS 機能を 1 つの大きなカーネルに詰める**構成。内部呼び出しが関数呼び出しなので高速だが、巨大で、1 つのバグが全体を壊しうる。
+    ref: OS/OS-Principles.md#design-approaches
+    related: [マイクロカーネル, モジュール型]
+  - id: layered
+    kind: term
+    front: 階層型 (layered)
+    back: |
+      機能を層に分け、**各層は直下の層だけを使う**構成。設計・検証がしやすいが、層の通過コストがあり、層の切り方が難しい。
+    ref: OS/OS-Principles.md#design-approaches
+    related: [モノリシック, モジュール型]
+  - id: modular
+    kind: term
+    front: モジュール型 (modular)
+    back: |
+      コアに**動的にロード可能なモジュール**を足す構成。拡張性と性能の折衷だが、モジュールはカーネル空間で動くので故障分離は弱い。
+    ref: OS/OS-Principles.md#design-approaches
+    related: [モノリシック, マイクロカーネル]
+  - id: microkernel
+    kind: term
+    front: マイクロカーネル (microkernel)
+    back: |
+      IPC・スケジューリング等の**最小機能だけをカーネルに残し**、他はユーザ空間のサーバへ出す構成。堅牢で保守しやすいが、IPC のオーバーヘッドがある。
+    ref: OS/OS-Principles.md#design-approaches
+    related: [モノリシック, ユニカーネル]
+  - id: unikernel
+    kind: term
+    front: ユニカーネル (unikernel)
+    back: |
+      **1 つのアプリと必要な OS 機能だけ**を単一イメージにリンクする構成。極小・高速起動で攻撃面が小さいが、汎用性がない。
+    ref: OS/OS-Principles.md#design-approaches
+    related: [マイクロカーネル]
+  - id: process
+    kind: term
+    front: プロセス (process)
+    back: |
+      **実行中のプログラム**の抽象。OS が資源を割り当て・保護する単位。
+    ref: OS/OS-Principles.md#abstractions
+    related: [抽象, 仮想アドレス空間]
+  - id: system-call
+    kind: term
+    front: システムコール (system call)
+    back: |
+      アプリケーションが OS のサービスを要求する**唯一の正規の入口**。呼び出しの実体は特殊な機械命令（trap / syscall 命令）。
+    ref: OS/OS-Principles.md#system-calls
+    related: [API, カーネルモード]
+  - id: api
+    kind: term
+    front: API (application programming interface)
+    back: |
+      システムコールを包む**ライブラリ関数**を提供するもの。例は POSIX・Win32・Java API。アプリはふつう API 経由でシステムコールを使う。
+    ref: OS/OS-Principles.md#system-calls
+    related: [システムコール, POSIX]
+  - id: interrupt
+    kind: term
+    front: 割り込み (interrupt)
+    back: |
+      ハードウェアからカーネルへの通知。OS は**割り込みサービスルーチン**で受けて活用する。例はタイマ割り込みと I/O 割り込み。
+    ref: OS/OS-Principles.md#interrupts
+    related: [タイムスライス, 割り込みサービスルーチン]
+  - id: user-mode
+    kind: term
+    front: ユーザモード (user mode)
+    back: |
+      **アプリケーションが動く** CPU の動作モード。特権命令は実行できない。
+    ref: OS/OS-Principles.md#user-kernel-mode
+    related: [カーネルモード, システムコール]
+  - id: kernel-mode
+    kind: term
+    front: カーネルモード (kernel mode)
+    back: |
+      **OS が動く** CPU の動作モード。全命令・全資源にアクセスできる。
+    ref: OS/OS-Principles.md#user-kernel-mode
+    related: [ユーザモード, システムコール]
+
+  - id: user-kernel-hardware
+    kind: relation
+    front: システムコール・割り込み・特権命令は、ユーザモード・カーネル・ハードウェアをどうつなぐ？
+    back: |
+      - **システムコール (trap)** はユーザモード → カーネル
+      - **割り込み**（タイマ・I/O）はハードウェア → カーネル
+      - **特権命令**はカーネル → ハードウェア
+    ref: OS/OS-Principles.md#overview
+    related: [システムコール, 割り込み, カーネルモード]
+  - id: resources-and-abstractions
+    kind: relation
+    front: 物理資源と、OS が見せる抽象の関係は？
+    back: |
+      OS は物理資源を抽象に変換して見せる。
+
+      - CPU → **プロセス／スレッド**
+      - 物理メモリ → **仮想アドレス空間**
+      - ディスク・デバイス → **ファイル／ストリーム**
+    ref: OS/OS-Principles.md#abstractions
+    related: [プロセス, 仮想アドレス空間]
+  - id: mode-separation-and-protection
+    kind: relation
+    front: モード分離と資源の保護の関係は？
+    back: |
+      資源を守るとは、**一部の機械命令・機能を勝手に実行できなくする**こと。ユーザモードでは特権命令を実行できないというモード分離が、その保護を支えるメカニズムである。
+    ref: OS/OS-Principles.md#user-kernel-mode
+    related: [ユーザモード, カーネルモード, 特権命令]
+  - id: timer-interrupt-and-timeslice
+    kind: relation
+    front: タイマ割り込みとタイムスライスの関係は？
+    back: |
+      タイマ割り込みがタイムスライスを実装する。一定時間ごとに CPU を OS に戻させるので、プロセスを**強制的に切り替えられる**（プリエンプション）。
+    ref: OS/OS-Principles.md#interrupts
+    related: [割り込み, プリエンプション]
+  - id: hardware-os-coevolution
+    kind: relation
+    front: ハードウェアの機能と OS の機能の関係は？
+    back: |
+      歴史的に**共進化**してきた。モード切替が保護を、MMU が仮想記憶を、割り込み・タイマがマルチプログラミングを可能にした。逆に OS 側の要求（仮想化・セキュリティ）がハードウェアの拡張を生むこともある。
+    ref: OS/OS-Principles.md#hw-os-evolution
+    related: [MMU, 割り込み]
+
+  - id: polling-wastes-cpu
+    kind: problem
+    front: I/O の完了を待つ間、CPU が完了確認ばかりしている。どうする？
+    back: |
+      **原因**：ポーリングで、完了したかを CPU で何度も確認している。
+
+      **対応**：I/O 割り込みを使う。スレッドを眠らせておき、完了時にデバイスが割り込みで知らせるので、CPU は待ち時間を他の仕事に使える。
+    ref: OS/OS-Principles.md#interrupts
+    related: [割り込み, ポーリング]
+  - id: one-bug-breaks-kernel
+    kind: problem
+    front: カーネル内の 1 つのバグが OS 全体を壊してしまう。どうする？
+    back: |
+      **原因**：モノリシック構成で、全 OS 機能を 1 つの大きなカーネルに詰めている。
+
+      **対応**：マイクロカーネルにし、最小機能以外をユーザ空間のサーバへ出す。サーバの故障が全体を壊さなくなるが、IPC のオーバーヘッドがかかる。
+    ref: OS/OS-Principles.md#design-approaches
+    related: [モノリシック, マイクロカーネル]
+  - id: syscall-differs-per-os
+    kind: problem
+    front: 同じ処理でも OS ごとにシステムコールが違い、プログラムを移植しにくい。どうする？
+    back: |
+      **原因**：システムコールは OS ごとに異なる。
+
+      **対応**：API のライブラリ関数を使う。同じ `fopen` が OS ごとに違うシステムコールに翻訳されるので、移植性が得られる。
+    ref: OS/OS-Principles.md#system-calls
+    related: [API, システムコール]

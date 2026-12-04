@@ -1,0 +1,166 @@
+unit: OS-Purpose
+category: OS
+title: OSの役割と目的
+cards:
+  - id: operating-system
+    kind: term
+    front: オペレーティングシステム (operating system)
+    back: |
+      **汎用のハードウェア**と**用途特化のアプリケーション**の間を仲介するソフトウェア。資源の抽象化・多重化・保護を行う。
+    ref: OS/OS-Purpose.md#os-as-mediator
+    related: [仲介, 抽象化, 多重化, 保護]
+  - id: abstraction
+    kind: term
+    front: 抽象化 (abstraction)
+    back: |
+      ハードウェアを**扱いやすいインタフェース**として提供すること。
+    ref: OS/OS-Purpose.md#os-as-mediator
+    related: [多重化, 保護]
+  - id: multiplexing
+    kind: term
+    front: 多重化 (multiplexing)
+    back: |
+      1つの CPU やメモリを**多数のアプリで共有**させること。
+    ref: OS/OS-Purpose.md#os-as-mediator
+    related: [抽象化, 保護]
+  - id: protection
+    kind: term
+    front: 保護 (protection)
+    back: |
+      アプリどうしが**互いに壊し合わない・覗き合わない**ようにすること。
+    ref: OS/OS-Purpose.md#os-as-mediator
+    related: [抽象化, 多重化]
+  - id: universal-functions
+    kind: term
+    front: 普遍的な OS 機能 (universal functions)
+    back: |
+      どんな OS にも共通する機能。例は次の 4 つ。
+
+      - プロセス
+      - ユーザインタフェース
+      - デバイスインタフェース
+      - データの永続化
+    ref: OS/OS-Purpose.md#universal-functions
+    related: [プロセス, データの永続化, シェル]
+  - id: persistence
+    kind: term
+    front: データの永続化 (persistence)
+    back: |
+      ファイルシステム等による、**電源を切っても残る**データの管理。普遍的な OS 機能の 1 つ。
+    ref: OS/OS-Purpose.md#universal-functions
+    related: [普遍的な OS 機能]
+  - id: embedded-systems
+    kind: term
+    front: 組込みシステム (embedded systems)
+    back: |
+      **限られた資源・リアルタイム制約**の下で動く OS 機能が求められる用途。拡張・特化した OS 機能の例。
+    ref: OS/OS-Purpose.md#specialized-functions
+    related: [ブートローダ]
+  - id: bootloader
+    kind: term
+    front: ブートローダ (boot loader)
+    back: |
+      **OS 自身を起動する**仕組み。起動過程を守るブートセキュリティとあわせて、拡張・特化した OS 機能に挙げられる。
+    ref: OS/OS-Purpose.md#specialized-functions
+    related: [ブートセキュリティ]
+  - id: design-issues
+    kind: term
+    front: 設計課題 (design issues)
+    back: |
+      OS 設計で考慮する性質。**効率・堅牢性・柔軟性・移植性・セキュリティ・互換性・電力・安全性**の 8 つ。
+    ref: OS/OS-Purpose.md#design-issues
+    related: [トレードオフ]
+  - id: tradeoff
+    kind: term
+    front: トレードオフ (trade-off)
+    back: |
+      設計課題の性質を**同時にすべて最大化できない**こと。代表例は「エラーチェック vs 性能」「柔軟性 vs 性能」「セキュリティ vs 性能」。
+    ref: OS/OS-Purpose.md#design-issues
+    related: [設計課題]
+  - id: shell
+    kind: term
+    front: シェル (shell)
+    back: |
+      **コマンドラインから** OS の機能を操作する接点。`ps`・`kill`・パイプ・`chmod` などで OS の機能がユーザに露出する。
+    ref: OS/OS-Purpose.md#shells-sysprog
+    related: [システムプログラミング, 普遍的な OS 機能]
+  - id: system-programming
+    kind: term
+    front: システムプログラミング (system programming)
+    back: |
+      **システムコールを直接使う**プログラミング。シェルと並んで、OS の機能が開発者に露出する経路。
+    ref: OS/OS-Purpose.md#shells-sysprog
+    related: [シェル]
+
+  - id: app-os-hardware
+    kind: relation
+    front: アプリケーション・OS・ハードウェアはどうつながる？
+    back: |
+      ハードウェアはどのアプリのためにも作られていない**汎用品**で、アプリは**個別の目的**しか知らない。OS がその間に立ち、抽象化・多重化・保護で仲介する。
+    ref: OS/OS-Purpose.md#overview
+    related: [仲介, 抽象化, 多重化, 保護]
+  - id: universal-functions-and-shell
+    kind: relation
+    front: 普遍的な OS 機能とシェルの関係は？
+    back: |
+      シェルは普遍的な機能が**ユーザに露出したもの**。`ps`・`kill` はプロセス管理、リダイレクト・パイプは I/O とファイル、`chmod` は保護にあたる。
+    ref: OS/OS-Purpose.md#shells-sysprog
+    related: [シェル, 普遍的な OS 機能]
+  - id: influences-and-design
+    kind: relation
+    front: 他分野の発展と OS の設計の関係は？
+    back: |
+      セキュリティ・ネットワーキング・マルチメディア・並列分散コンピューティングの発展が、**設計課題への入力**となって OS の機能・設計を進化させてきた。
+    ref: OS/OS-Purpose.md#influences
+    related: [設計課題]
+  - id: security-across-layers
+    kind: relation
+    front: セキュリティ/保護と、アプリ層・OS 層・ハードウェア層の関係は？
+    back: |
+      セキュリティ/保護は**全層を横断する関心事**。どこか 1 つの層で考慮し忘れると、そこが資源への不正アクセスの入口になる。
+    ref: OS/OS-Purpose.md#security-protection
+    related: [保護, ブートセキュリティ]
+  - id: security-and-performance
+    kind: relation
+    front: Spectre / Meltdown 緩和と「セキュリティ vs 性能」の関係は？
+    back: |
+      ハードウェア/ファームウェアの脆弱性を **OS 側で緩和**しなければならないことがあり、それが性能低下を招く。保護機構・緩和策は性能を削るというトレードオフの例。
+    ref: OS/OS-Purpose.md#security-protection
+    related: [トレードオフ, 設計課題]
+
+  - id: unencrypted-drive
+    kind: problem
+    front: ドライブを別のコンピュータに繋ぎ替えられ、ファイルに不正アクセスされた。どうする？
+    back: |
+      **原因**：ドライブが暗号化されていない。OS のアクセス制御は媒体自体を守らない。
+
+      **対応**：ドライブを暗号化する。
+    ref: OS/OS-Purpose.md#security-protection
+    related: [保護]
+  - id: boot-layer-compromise
+    kind: problem
+    front: OS が強制するセキュリティが無効化された。OS 自体の設定に問題はない。どうする？
+    back: |
+      **原因**：OS がロードされる前のブート層に侵入されている。
+
+      **対応**：ブートセキュリティ（Secure Boot 等）で起動過程を保護する。
+    ref: OS/OS-Purpose.md#security-protection
+    related: [ブートローダ, ブートセキュリティ]
+  - id: process-isolation-broken
+    kind: problem
+    front: プロセス分離があるのに、分離が破られた。どうする？
+    back: |
+      **原因**：API 境界での認可チェックが不十分。
+
+      **対応**：境界での検査を徹底する。分離機構は境界での検査とセットで初めて機能する。
+    ref: OS/OS-Purpose.md#security-protection
+    related: [保護]
+  - id: vm-guest-to-host
+    kind: problem
+    front: 仮想マシンのゲストからホストへ攻撃される恐れがある。どうする？
+    back: |
+      **原因**：仮想マシンのメモリ・計算・ハードウェアの分離が不適切。
+
+      **対応**：仮想化でも分離を徹底する。
+    ref: OS/OS-Purpose.md#security-protection
+    related: [保護]

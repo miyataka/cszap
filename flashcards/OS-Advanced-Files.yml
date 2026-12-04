@@ -1,0 +1,153 @@
+unit: OS-Advanced-Files
+category: OS
+title: 発展的ファイルシステム
+cards:
+  # ---- term ----
+  - id: partition
+    kind: term
+    front: パーティション (partition)
+    back: 1 台の物理ディスクを論理的に複数の区画に分け、それぞれに独立したファイルシステムを持たせること。OS・データ・スワップ領域の分離や、複数 OS の共存に使う。
+    ref: OS/OS-Advanced-Files.md#mount-vfs
+    related: [マウント, VFS]
+  - id: vfs
+    kind: term
+    front: 仮想ファイルシステム (VFS)
+    back: 種類の異なるファイルシステム実装を**共通のインタフェース**で扱う抽象層。`open`・`read`・`write` などを、各実装が提供する具体的な操作にディスパッチする。
+    ref: OS/OS-Advanced-Files.md#mount-vfs
+    related: [マウント, パーティション]
+  - id: bind-mount
+    kind: term
+    front: バインドマウント (bind mount)
+    back: 既存の 1 つのディレクトリを**別の場所にも見せる**マウント。コンテナのルート FS 構築などに使う。
+    ref: OS/OS-Advanced-Files.md#mount-vfs
+    related: [マウント, オーバーレイ]
+  - id: mmap
+    kind: term
+    front: メモリマップトファイル (mmap)
+    back: ファイルをアドレス空間に割り付け、read/write の代わりに**メモリアクセスで読み書きする**仕組み。
+    ref: OS/OS-Advanced-Files.md#mmap
+    related: [ページフォルト, ページキャッシュ]
+  - id: page-cache
+    kind: term
+    front: ページキャッシュ (page cache)
+    back: ファイルのページを読み込んでおく場所。`mmap` でマップされたページは、通常の read/write でも使われるページキャッシュそのものである。
+    ref: OS/OS-Advanced-Files.md#mmap
+    related: [mmap, ダーティビット]
+  - id: dirty-bit
+    kind: term
+    front: ダーティビット (dirty bit)
+    back: 変更されたページに立つ印。OS が随時（またはメモリ圧迫時、`msync` 呼び出し時）に、そのページをディスクへ書き戻す。
+    ref: OS/OS-Advanced-Files.md#mmap
+    related: [ページキャッシュ, msync]
+  - id: pseudo-fs
+    kind: term
+    front: 疑似ファイルシステム (procfs・sysfs)
+    back: ディスクに実体を持たず、カーネルの内部状態をファイル階層として**動的に**見せるファイルシステム。
+    ref: OS/OS-Advanced-Files.md#special-purpose
+    related: [procfs, sysfs, tmpfs]
+  - id: tmpfs
+    kind: term
+    front: tmpfs（メモリ上のファイルシステム）
+    back: RAM をバッキングストアにし、永続性を捨てる代わりに**高速な一時領域**を提供するファイルシステム（`/tmp` など）。
+    ref: OS/OS-Advanced-Files.md#special-purpose
+    related: [疑似ファイルシステム]
+  - id: symbolic-link
+    kind: term
+    front: シンボリックリンク (symbolic link)
+    back: パス文字列への**間接参照**。同一 inode への複数の名前であるハードリンクとは別物である。
+    ref: OS/OS-Advanced-Files.md#naming-search-backup
+    related: [ハードリンク, inode]
+  - id: snapshot
+    kind: term
+    front: スナップショット (snapshot)
+    back: ある時点のファイルシステム全体の状態を、**コピーオンライトで安価に**凍結したもの。実データはコピーせず、以後の変更だけを新しい領域に書く。
+    ref: OS/OS-Advanced-Files.md#naming-search-backup
+    related: [コピーオンライト, 増分バックアップ]
+  - id: journaling
+    kind: term
+    front: ジャーナリング (journaling)
+    back: 実際の更新を行う**前に**、更新内容をジャーナル（ログ領域）へ先に書くこと (write-ahead logging)。
+    ref: OS/OS-Advanced-Files.md#journaling
+    related: [ログ構造化ファイルシステム, fsck]
+  - id: log-structured-fs
+    kind: term
+    front: ログ構造化ファイルシステム (log-structured file system)
+    back: ファイルシステム全体を**ひとつの追記ログとして扱う**方式。すべての書き込みを末尾に順に追記し、古いバージョンのブロックは後でガベージコレクションで回収する。
+    ref: OS/OS-Advanced-Files.md#journaling
+    related: [ジャーナリング, ガベージコレクション, SSD]
+
+  # ---- relation ----
+  - id: rel-hardware-fs-design
+    kind: relation
+    front: 記憶装置の特性と、ファイルシステム設計の優先順位の関係は？
+    back: |
+      設計は下にある記憶装置の特性に強く縛られる。
+
+      - **HDD**：シーク・回転待ちが支配的なので、局所性と逐次アクセスへの最適化が最重要。
+      - **SSD**：書き込みの非対称性、摩耗、ランダムアクセスの相対的な速さが支配的。
+    ref: OS/OS-Advanced-Files.md#mount-vfs
+    related: [HDD, SSD, ログ構造化ファイルシステム]
+  - id: rel-vfs-mount
+    kind: relation
+    front: マウントと VFS の関係は？
+    back: マウントで種類の異なるファイルシステム実装（ext4・NFS・tmpfs など）を 1 つの木にまとめるには、共通のインタフェースで扱う抽象層が要る。それが **VFS** で、どの実装が下にあるかをアプリケーションから隠す。
+    ref: OS/OS-Advanced-Files.md#mount-vfs
+    related: [マウント, VFS]
+  - id: rel-mmap-demand-paging
+    kind: relation
+    front: mmap とデマンドページングの関係は？
+    back: 同じ機構の再利用である。`mmap` はその場では何も読まず、プロセスが範囲に**触れた瞬間のページフォルト**で、OS が該当ページをページキャッシュへ読み込み、ページテーブルに繋ぐ。
+    ref: OS/OS-Advanced-Files.md#mmap
+    related: [mmap, ページフォルト, デマンドページング]
+  - id: rel-map-shared-private
+    kind: relation
+    front: "`MAP_SHARED` と `MAP_PRIVATE` の関係は？"
+    back: |
+      - `MAP_SHARED`：同じ物理ページを共有し、書き込みは全員に見え、ファイルへも書き戻される。
+      - `MAP_PRIVATE`：コピーオンライトで、書いた瞬間だけ自分専用のコピーができ、ファイル本体には反映されない。
+    ref: OS/OS-Advanced-Files.md#mmap
+    related: [mmap, コピーオンライト]
+  - id: rel-snapshot-offline-backup
+    kind: relation
+    front: スナップショットとオフラインバックアップの関係は？
+    back: 補完関係にある。スナップショットは「事故った操作を戻す」即応的な保険、オフラインバックアップは「システム全体が壊れた／暗号化された」場合の最終防衛線である。
+    ref: OS/OS-Advanced-Files.md#naming-search-backup
+    related: [スナップショット, 増分バックアップ]
+
+  # ---- problem ----
+  - id: prob-crash-consistency
+    kind: problem
+    front: 電源断やクラッシュのあと、ファイルシステムの一貫性が崩れかねず、復旧にも時間がかかる。どうする？
+    back: |
+      **原因**：ファイルシステムの操作は複数のディスク書き込みにまたがり、その途中で止まることがある。
+
+      **対応**：**ジャーナリング**にする。起動時は全ディスクスキャン（`fsck`）ではなく、ジャーナルを読んで未完了の操作をやり直す／巻き戻すだけでよい。
+    ref: OS/OS-Advanced-Files.md#journaling
+    related: [ジャーナリング, fsck]
+  - id: prob-flash-overwrite
+    kind: problem
+    front: SSD／フラッシュの上で、ランダムな上書きが負担になる。どうする？
+    back: |
+      **原因**：フラッシュは消去してからしか書けず（書き込みの非対称性）、摩耗もある。
+
+      **対応**：**ログ構造化ファイルシステム**にする。すべての書き込みを末尾に順に追記し、ランダムな上書きを避ける。
+    ref: OS/OS-Advanced-Files.md#journaling
+    related: [ログ構造化ファイルシステム, SSD]
+  - id: prob-slow-search
+    kind: problem
+    front: ファイル数が増えて、ファイルの検索が遅い。どうする？
+    back: |
+      **原因**：パス階層をたどる線形探索は、ファイル数が増えると遅い。
+
+      **対応**：ディレクトリの内部構造を線形リストではなく B 木やハッシュテーブルにする。または索引データベース（`locate` のインデックスなど）を使う。
+    ref: OS/OS-Advanced-Files.md#naming-search-backup
+    related: [B木, ハッシュテーブル, 索引データベース]
+  - id: prob-read-write-copy
+    kind: problem
+    front: 大きなファイルを read/write で繰り返しアクセスしていて、コストがかさむ。どうする？
+    back: |
+      **原因**：通常の read/write は、毎回カーネル空間へコピーする。
+
+      **対応**：`mmap` を使う。ページテーブルの張り替えだけで済む。ただし小さな読み書きには、ページフォルトのオーバーヘッドが割高になることもある。
+    ref: OS/OS-Advanced-Files.md#mmap
+    related: [mmap, ページフォルト]

@@ -1,0 +1,156 @@
+unit: OS-Devices
+category: OS
+title: デバイス管理
+cards:
+  # ---- term ----
+  - id: device-controller
+    kind: term
+    front: デバイスコントローラ (device controller)
+    back: ハードウェアを制御する小さな回路。**レジスタ**を通じて命令を受け、割り込みで完了を知らせる。
+    ref: OS/OS-Devices.md#device-layers
+    related: [デバイスドライバ, 割り込み]
+  - id: device-driver
+    kind: term
+    front: デバイスドライバ (device driver)
+    back: コントローラのレジスタ操作を **OS 共通のインタフェース**（read/write/ioctl）に翻訳するカーネルコード。
+    ref: OS/OS-Devices.md#device-layers
+    related: [デバイスコントローラ, デバイス抽象化]
+  - id: device-abstraction
+    kind: term
+    front: デバイス抽象化 (device abstraction)
+    back: アプリから見える統一像。UNIX 系では「**すべてはファイル**」で、`/dev/sda` などをファイルディスクリプタ経由の read/write で扱う。
+    ref: OS/OS-Devices.md#device-layers
+    related: [デバイスドライバ, 仮想デバイス]
+  - id: buffer
+    kind: term
+    front: バッファ (buffer)
+    back: 一時的にデータを溜めておく領域。デバイスと CPU／メモリの間の大きな**速度差**を吸収する。
+    ref: OS/OS-Devices.md#buffering
+    related: [二重バッファリング, リングバッファ]
+  - id: double-buffering
+    kind: term
+    front: 二重バッファリング (double buffering)
+    back: バッファを 2 つ用意し、デバイスが片方に書いている間にアプリがもう片方を読む方式。役割を交互に**スワップ**して、双方を並行に走らせる。
+    ref: OS/OS-Devices.md#buffering
+    related: [単一バッファリング, リングバッファ]
+  - id: ring-buffer
+    kind: term
+    front: リングバッファ (ring buffer / circular buffer)
+    back: 固定長の配列を輪のように使い、**書き込み位置**と**読み出し位置**の 2 つのポインタで管理するバッファ。生産者と消費者の速度差を吸収する定番構造である。
+    ref: OS/OS-Devices.md#buffering
+    related: [二重バッファリング, DMA]
+  - id: polled-io
+    kind: term
+    front: ポーリング I/O (polled I/O)
+    back: CPU がデバイスの状態レジスタを**繰り返し確認**し、準備できたらデータを読み書きする方式。
+    ref: OS/OS-Devices.md#dma-io
+    related: [割り込み駆動 I/O, ビジーウェイト]
+  - id: interrupt-driven-io
+    kind: term
+    front: 割り込み駆動 I/O (interrupt-driven I/O)
+    back: CPU は要求を出したら他の仕事に戻り、デバイスが完了時に**割り込み**で知らせる方式。CPU を有効活用できる。
+    ref: OS/OS-Devices.md#dma-io
+    related: [ポーリング I/O, DMA]
+  - id: dma
+    kind: term
+    front: DMA (Direct Memory Access)
+    back: 専用の DMA コントローラが、CPU を介さず**メモリとデバイスの間で直接**データを転送する方式。転送完了時に 1 回だけ割り込みが上がる。
+    ref: OS/OS-Devices.md#dma-io
+    related: [リングバッファ, 割り込み駆動 I/O]
+  - id: memory-mapped-io
+    kind: term
+    front: メモリマップド I/O (memory-mapped I/O)
+    back: デバイスのレジスタを**通常のメモリアドレス空間の一部**に割り付ける方式。CPU は特別な I/O 命令ではなく、普通のロード/ストア命令でデバイスにアクセスする。
+    ref: OS/OS-Devices.md#dma-io
+    related: [mmap, デバイスコントローラ]
+  - id: wear-leveling
+    kind: term
+    front: ウェアレベリング (wear leveling)
+    back: 書き込みをセル間で**平均化**すること。SSD は書き込み回数に上限があるため必要になる。
+    ref: OS/OS-Devices.md#persistent-storage-history
+    related: [SSD, フラッシュメモリ]
+  - id: hal
+    kind: term
+    front: HAL (Hardware Abstraction Layer)
+    back: 同種のデバイス（複数ベンダのディスクコントローラなど）を**共通のインタフェース**の背後に隠す層。
+    ref: OS/OS-Devices.md#drivers-hal
+    related: [デバイスドライバ, デバイス抽象化]
+
+  # ---- relation ----
+  - id: rel-device-layers
+    kind: relation
+    front: アプリケーションから物理デバイスまで、デバイス管理の層はどうつながる？
+    back: アプリ、デバイス抽象化、バッファリング（デバイス非依存層）、デバイスドライバ、デバイスコントローラ、物理デバイスの順に下る。完了通知は割り込み／ポーリングで、コントローラからドライバへ**下から上へ**向かう。
+    ref: OS/OS-Devices.md#overview
+    related: [デバイス抽象化, デバイスドライバ, デバイスコントローラ]
+  - id: rel-controller-driver
+    kind: relation
+    front: デバイスコントローラと、ドライバの上位層の分業は？
+    back: メカニズムとポリシーの分離に近い。コントローラは「どう電気信号を出すか」の**メカニズム**、ドライバの上位（OS のファイルシステム層など）が「いつ何を読むか」の**ポリシー**を決める。
+    ref: OS/OS-Devices.md#device-layers
+    related: [メカニズムとポリシーの分離, デバイスコントローラ]
+  - id: rel-ring-buffer-dma
+    kind: relation
+    front: リングバッファと DMA の関係は？
+    back: リングバッファは DMA の通信プロトコルの代表例である。ドライバがメモリ上に用意したリングバッファへデバイスが直接書き込み、ドライバは**ポインタを更新するだけ**で、実データのコピーは発生しない。
+    ref: OS/OS-Devices.md#dma-io
+    related: [リングバッファ, DMA, 共有メモリ]
+  - id: rel-mmio-mmap
+    kind: relation
+    front: メモリマップド I/O と mmap の関係は？
+    back: どちらもアドレス変換という間接層を使う発想の応用である。`mmap` は**ファイル**を、メモリマップド I/O は**デバイスレジスタ**をアドレス空間に写像する点が異なる。
+    ref: OS/OS-Devices.md#dma-io
+    related: [メモリマップド I/O, mmap]
+  - id: rel-hdd-ssd-design
+    kind: relation
+    front: 磁気ディスクから SSD への変遷は、OS の設計とどうつながる？
+    back: 重心が「シーク時間を隠すためのスケジューリング」から「フラッシュの寿命を延ばすための書き込みパターン管理」へ移った。**デバイスの物理特性が OS の上位層の設計を規定する**。
+    ref: OS/OS-Devices.md#persistent-storage-history
+    related: [磁気ディスク, SSD, ウェアレベリング]
+
+  # ---- problem ----
+  - id: prob-polling-busy-wait
+    kind: problem
+    front: デバイスの準備を待っている間、CPU が無駄に消費されている。どうする？
+    back: |
+      **原因**：ポーリング I/O で、CPU が状態レジスタを繰り返し確認している（ビジーウェイト）。
+
+      **対応**：割り込み駆動 I/O にする。CPU は要求を出したら他の仕事に戻り、完了は割り込みで知らされる。
+    ref: OS/OS-Devices.md#dma-io
+    related: [ポーリング I/O, 割り込み駆動 I/O]
+  - id: prob-single-buffer-idle
+    kind: problem
+    front: バッファを挟んでいるのに、デバイスと OS の双方に遊ぶ時間が出る。どうする？
+    back: |
+      **原因**：単一バッファリングでは、書き込み中は読み出せず、逆も同様である。
+
+      **対応**：二重バッファリングにする。2 つのバッファの役割を交互にスワップし、デバイスと消費側を並行に走らせる。
+    ref: OS/OS-Devices.md#buffering
+    related: [単一バッファリング, 二重バッファリング]
+  - id: prob-interrupt-overhead
+    kind: problem
+    front: 高スループットの NIC で、割り込み駆動にしたらかえって負荷が高い。どうする？
+    back: |
+      **原因**：高速デバイスでは、割り込みのオーバーヘッドがポーリングより高くつく逆転現象が起きる。
+
+      **対応**：ポーリングと割り込みを状況に応じて切り替える。
+    ref: OS/OS-Devices.md#dma-io
+    related: [ポーリング I/O, 割り込み駆動 I/O]
+  - id: prob-ssd-write-limit
+    kind: problem
+    front: SSD のセルが書き込みで消耗していく。どうする？
+    back: |
+      **原因**：フラッシュメモリには書き込み回数に上限がある。
+
+      **対応**：ウェアレベリングで、書き込みをセル間で平均化する。OS／ドライバ側での対応が求められる。
+    ref: OS/OS-Devices.md#persistent-storage-history
+    related: [SSD, ウェアレベリング]
+  - id: prob-device-comm-failure
+    kind: problem
+    front: デバイスとの通信がときどき失敗する。どうする？
+    back: |
+      **原因**：デバイスとの通信は、物理的なノイズや接続不良で失敗しうる。
+
+      **対応**：タイムアウト・リトライ・チェックサムといった、ネットワーク層でおなじみの耐障害設計を入れる。
+    ref: OS/OS-Devices.md#drivers-hal
+    related: [タイムアウト, リトライ, チェックサム]

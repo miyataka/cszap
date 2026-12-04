@@ -1,0 +1,159 @@
+unit: OS-Memory
+category: OS
+title: メモリ管理
+cards:
+  # ---- term ----
+  - id: mmu
+    kind: term
+    front: MMU (Memory Management Unit)
+    back: CPU が発行する全アドレスを**実行時に**変換するハードウェア。物理メモリをプロセスごとの独立空間に見せる主役である。
+    ref: OS/OS-Memory.md#address-translation
+    related: [ページテーブル, TLB]
+  - id: page-table
+    kind: term
+    front: ページテーブル (page table)
+    back: ページからフレームへの対応表。OS が用意し、MMU が毎アクセス引く。その中の 1 件のレコードが **PTE**（ページテーブルエントリ）である。
+    ref: OS/OS-Memory.md#address-translation
+    related: [MMU, TLB, PTE]
+  - id: tlb
+    kind: term
+    front: TLB (Translation Lookaside Buffer)
+    back: MMU がアドレス変換の結果を**キャッシュ**しておく場所。変換表を毎回メモリから引くと遅すぎるために置く。
+    ref: OS/OS-Memory.md#address-translation
+    related: [MMU, ページテーブル]
+  - id: paging
+    kind: term
+    front: ページング (paging)
+    back: 仮想空間を固定長の**ページ**、物理メモリを同サイズの**フレーム**に切り、ページテーブルで対応づける方式。固定長なので外部断片化が出ない。
+    ref: OS/OS-Memory.md#paging
+    related: [ページ, フレーム, ページテーブル]
+  - id: demand-paging
+    kind: term
+    front: デマンドページング (demand paging)
+    back: ページを**触られたときに初めて**割り当て・読み込みするやり方。
+    ref: OS/OS-Memory.md#paging
+    related: [ページフォルト, 遅延ロード]
+  - id: page-fault
+    kind: term
+    front: ページフォルト (page fault)
+    back: 存在しないページへのアクセスで起きる**例外**。OS が処理して再実行する。
+    ref: OS/OS-Memory.md#paging
+    related: [デマンドページング, ページ置換]
+  - id: thrashing
+    kind: term
+    front: スラッシング (thrashing)
+    back: 全体のフレームが足りず、**ページ入れ替えばかりで仕事が進まない**状態。
+    ref: OS/OS-Memory.md#paging
+    related: [ワーキングセット, ページフォルト]
+  - id: working-set
+    kind: term
+    front: ワーキングセット (working set)
+    back: 実行に「いま必要なページ集合」。これがメモリに収まらないとスラッシングになる。
+    ref: OS/OS-Memory.md#paging
+    related: [スラッシング]
+  - id: slab-allocator
+    kind: term
+    front: スラブアロケータ (slab allocator)
+    back: 同一型のオブジェクト専用のスラブ（ページ群）を用意し、**初期化済みで使い回す**アロケータ。カーネルで定番で、速く断片化しにくい。
+    ref: OS/OS-Memory.md#allocators
+    related: [フリーリスト, サイズクラス, アリーナ]
+  - id: arena
+    kind: term
+    front: アリーナ (arena)
+    back: まとめて確保して**まとめて解放**する領域。個別解放を放棄する代わりに超高速で、リークしない。
+    ref: OS/OS-Memory.md#allocators
+    related: [スラブアロケータ, フリーリスト]
+  - id: copy-on-write
+    kind: term
+    front: コピーオンライト (COW)
+    back: fork 時にページを共有し、**書いた瞬間だけ**複製する仕組み。fork を高速・省メモリにする。
+    ref: OS/OS-Memory.md#virtual-memory-services
+    related: [fork, Dirty COW]
+  - id: aslr
+    kind: term
+    front: ASLR（配置のランダム化）
+    back: メモリ上の配置をランダムにして、攻撃に必要な番地を**当てにくくする**緩和策。
+    ref: OS/OS-Memory.md#memory-security
+    related: [NX, バッファオーバーフロー]
+
+  # ---- relation ----
+  - id: rel-os-mmu
+    kind: relation
+    front: OS と MMU はアドレス変換でどう分担している？
+    back: OS は**変換表（ページテーブル）を用意**し、MMU は**それを毎アクセス高速に引く**。ポリシー（どこに置くか）とメカニズム（どう変換するか）の分担である。
+    ref: OS/OS-Memory.md#address-translation
+    related: [MMU, ページテーブル]
+  - id: rel-tlb-page-table
+    kind: relation
+    front: TLB とページテーブルの関係は？
+    back: 仮想アドレスはまず TLB を引く。**ヒット**すれば数サイクルで物理アドレスが決まり、**ミス**したらページテーブルを数百サイクルかけて引き、結果を TLB に追記する。
+    ref: OS/OS-Memory.md#address-translation
+    related: [TLB, ページテーブル]
+  - id: rel-fault-replace-thrash
+    kind: relation
+    front: ページフォルト・ページ置換・スラッシングはどうつながる？
+    back: ページテーブルに無ければ**ページフォルト**になる。そのとき空きフレームが無ければ**ページ置換**で誰かを追い出す。フレーム不足が慢性化すると**スラッシング**に至る。
+    ref: OS/OS-Memory.md#overview
+    related: [ページフォルト, ページ置換, スラッシング]
+  - id: rel-fifo-lru-clock
+    kind: relation
+    front: ページ置換の FIFO・LRU・クロックはどういう関係？
+    back: |
+      - **FIFO**：単純だが、古参が重要でも追い出す。
+      - **LRU**：最近使っていないものを追い出す。理想に近いが厳密な実装は高価。
+      - **クロック**：参照ビットで LRU を近似する。実用の定番。
+    ref: OS/OS-Memory.md#paging
+    related: [ページ置換, 参照ビット]
+  - id: rel-cache-affinity
+    kind: relation
+    front: per-CPU キャッシュとスケジューラの親和性の関係は？
+    back: 各コアが自分の L1/L2 を持つので、タスクをコア間で移すと**キャッシュが冷える**。これがスケジューラの**親和性**の根拠である。
+    ref: OS/OS-Memory.md#memory-hierarchy
+    related: [メモリ階層, 親和性]
+
+  # ---- problem ----
+  - id: prob-thrashing
+    kind: problem
+    front: ページ入れ替えばかりで、どのプロセスも仕事が進まない。どうする？
+    back: |
+      **原因**：実行にいま必要なページ集合（ワーキングセット）がメモリに収まっていない。
+
+      **対応**：多重度を下げる（中期スケジューラ）か、メモリを増やすしかない。
+    ref: OS/OS-Memory.md#paging
+    related: [スラッシング, ワーキングセット]
+  - id: prob-free-list-search
+    kind: problem
+    front: フリーリストのアロケータで、空き塊を探すコストがかさんでいる。どうする？
+    back: |
+      **原因**：空き塊を 1 本の連結リストで管理し、first-fit / best-fit で探している。
+
+      **対応**：よく使うサイズ別に空きリストを分ける（**サイズクラス**）。探索が O(1) になる。ただしクラス内の余りは内部断片化になる。
+    ref: OS/OS-Memory.md#allocators
+    related: [フリーリスト, サイズクラス]
+  - id: prob-cache-line-contention
+    kind: problem
+    front: 複数のコアが同じデータを触っていて遅い。どうする？
+    back: |
+      **原因**：キャッシュ間の一貫性はハードウェアが保つがタダではなく、コア間で同じキャッシュラインを取り合うと遅くなる。
+
+      **対応**：**per-CPU データ構造**（コアごとの ready キューやアロケータのキャッシュ）を持ち、共有と競合を避ける。
+    ref: OS/OS-Memory.md#cache-speculative
+    related: [キャッシュコヒーレンス, per-CPU データ構造]
+  - id: prob-speculative-execution
+    kind: problem
+    front: 投機実行の脆弱性（Meltdown/Spectre）で、本来届かないはずのデータが読み取られる。どうする？
+    back: |
+      **原因**：投機的に実行されたアクセスの痕跡がキャッシュに残り、タイミング測定で読み取れる。
+
+      **対応**：カーネル／ユーザの分離を強める。**KPTI** や、切替時のキャッシュ・分岐予測のフラッシュ。代わりにコンテキストスイッチとシステムコールが恒常的に高コストになる。
+    ref: OS/OS-Memory.md#cache-speculative
+    related: [KPTI, Meltdown, Spectre]
+  - id: prob-memory-safety-attack
+    kind: problem
+    front: バッファオーバーフローなどを突く攻撃を、メモリ管理の側でどう防ぐ？
+    back: |
+      **原因**：戻りアドレスの上書きや use-after-free など、メモリ安全性のバグが侵入口になる。
+
+      **対応**：**NX** でデータページを実行不可にしてコード注入を止め、**ASLR** で攻撃に必要な番地を当てにくくする。
+    ref: OS/OS-Memory.md#memory-security
+    related: [NX, ASLR, 保護ビット]

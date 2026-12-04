@@ -67,19 +67,23 @@ markdown_extensions:
 
 hooks:
   - hooks/mermaid_lazy.py
+  - hooks/flashcards.py
 
 extra_css:
   - assets/css/floyd-warshall.css
+  - assets/css/flashcards.css
 
 extra_javascript:
   - https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js
   - assets/js/mermaid-lazy.js
   - assets/js/floyd-warshall.js
+  - assets/js/flashcards.js
 
 nav:
   - ホーム: index.md
   - 弱点ノート・復習キュー: weak-points.md
   - 用語索引: glossary.md
+  - フラッシュカード: flashcards.md
   - 目次 (CS2023): CS2023-目次.md
   - Algorithmic Foundations (AL):
       - AL-Foundational:

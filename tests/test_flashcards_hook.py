@@ -1,9 +1,11 @@
 """hooks/flashcards.py のテスト。 実行: python -m unittest discover -s tests -v"""
 
+import json
 import sys
 import tempfile
 import textwrap
 import unittest
+from html.parser import HTMLParser
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "hooks"))
@@ -108,17 +110,35 @@ class HookTest(unittest.TestCase):
         self.assertNotIn("<script", back)
         self.assertNotIn("<img", back)
 
-    def test_json_embed_is_script_safe(self):
-        self.write(VALID.replace("スラッシング (thrashing)", "'</script><b>'"))
-        out = fc.embed_script(self.load())
-        self.assertEqual(out.count("</script>"), 1)
-        self.assertTrue(out.endswith("</script>"))
+    def test_embed_roundtrips_through_html_parser(self):
+        self.write(VALID.replace("スラッシング (thrashing)", "'\"</div><script>&amp;'"))
+        units = self.load()
+        found = {}
+
+        class P(HTMLParser):
+            def handle_starttag(self, tag, attrs):
+                found.setdefault("tags", []).append(tag)
+                found.update(dict(attrs))
+
+        P().feed(fc.embed_data(units))
+        self.assertEqual(found["tags"], ["div"])
+        self.assertEqual(found["id"], "flashcards-data")
+        self.assertEqual(json.loads(found["data-cards"]), units)
 
     def test_units_sorted_by_filename(self):
         self.write(VALID)
         (self.docs / "OS" / "OS-Files.md").write_text(DOC, encoding="utf-8")
         self.write(VALID.replace("OS-Memory", "OS-Files"), "OS-Files.yml")
         self.assertEqual([u["unit"] for u in self.load()], ["OS-Files", "OS-Memory"])
+
+    def test_nav_order_follows_nav(self):
+        nav = [
+            {"ホーム": "index.md"},
+            {"OS": [{"OS-Purpose": "OS/OS-Purpose.md"}, {"OS-Memory": [{"本文": "OS/OS-Memory.md"}, {"採点": "OS/OS-Memory-Quiz.md"}]}]},
+        ]
+        order = fc.nav_order(nav)
+        self.assertLess(order["OS-Purpose"], order["OS-Memory"])
+        self.assertEqual(fc.nav_order(None), {})
 
 
 if __name__ == "__main__":

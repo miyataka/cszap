@@ -2,7 +2,7 @@
 
 カードの中身はリポジトリ直下の flashcards/<unit>.yml に、ユニットごとに 1 ファイルで置く。
 ビルド時にここで読み込み、docs/flashcards.md の HTML の末尾へ
-<script type="application/json" id="flashcards-data"> として足す。
+<div id="flashcards-data" data-cards="…JSON…"> として足す。
 描画は docs/assets/js/flashcards.js が受け持つ。
 
 YAML に不備（id の重複、存在しない参照先など）があればビルドを止める。
@@ -120,10 +120,33 @@ def load_units(cards_dir, docs_dir):
     return [_load_unit(p, docs_dir) for p in sorted(cards_dir.glob("*.yml"))]
 
 
-def embed_script(units):
-    """ユニットのリストを、HTML に安全に埋め込める <script> にする。"""
-    payload = json.dumps(units, ensure_ascii=False).replace("</", "<\\/")
-    return f'<script type="application/json" id="flashcards-data">{payload}</script>'
+def embed_data(units):
+    """ユニットのリストを、HTML に埋め込める要素（属性に JSON を持つ空の div）にする。
+
+    <script> に入れると Material の instant navigation がページ差し替え時に取り除くので、
+    属性に持たせる。属性なら検索インデックスにも入らない。
+    """
+    payload = html.escape(json.dumps(units, ensure_ascii=False), quote=True)
+    return f'<div id="flashcards-data" hidden data-cards="{payload}"></div>'
+
+
+def nav_order(nav):
+    """mkdocs.yml の nav を上から辿り、{ページのファイル名(拡張子なし): 出てきた順} を返す。"""
+    order = {}
+
+    def walk(node):
+        if isinstance(node, str):
+            if node.endswith(".md"):
+                order.setdefault(Path(node).stem, len(order))
+        elif isinstance(node, dict):
+            for value in node.values():
+                walk(value)
+        elif isinstance(node, list):
+            for item in node:
+                walk(item)
+
+    walk(nav)
+    return order
 
 
 def _cards_dir(config):
@@ -134,12 +157,15 @@ def on_page_content(html_content, page, config, files):
     if page.file.src_uri != PAGE:
         return html_content
     units = load_units(_cards_dir(config), config["docs_dir"])
+    # ユニットはサイトのナビと同じ順に並べる（ナビに無いものは末尾）
+    order = nav_order(config.get("nav"))
+    units.sort(key=lambda u: order.get(u["unit"], len(order)))
     for unit in units:
         for card in unit["cards"]:
             path, _, anchor = card["ref"].partition("#")
             url = files.get_file_from_path(path).url_relative_to(page.file)
             card["ref"] = url + ("#" + anchor if anchor else "")
-    return html_content + "\n" + embed_script(units)
+    return html_content + "\n" + embed_data(units)
 
 
 def on_serve(server, config, builder):

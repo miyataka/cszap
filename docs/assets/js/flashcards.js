@@ -1,5 +1,5 @@
 // フラッシュカード。
-// カードの中身は hooks/flashcards.py がビルド時に #flashcards-data へ JSON で埋め込む。
+// カードの中身は hooks/flashcards.py がビルド時に #flashcards-data の data-cards 属性へ JSON で埋め込む。
 // ここは絞り込み・めくる・「覚えた／まだ」の記録(localStorage)だけを受け持つ。
 //
 // Material for MkDocs の navigation.instant 対応:
@@ -170,8 +170,8 @@
 
     function onFilterChange() {
       filter.category = selCategory.value;
-      fillUnit();
       filter.unit = selUnit.value;
+      fillUnit(); // カテゴリが変わったらユニットの選択肢を絞り直す（外れた選択は「すべて」へ）
       filter.kinds = kindBoxes.filter((k) => k[0].checked).map((k) => k[0].value);
       filter.pending = boxPending.checked;
       filter.shuffle = boxShuffle.checked;
@@ -311,7 +311,7 @@
     if (!root || !data) return;
     let units;
     try {
-      units = JSON.parse(data.textContent);
+      units = JSON.parse(data.dataset.cards);
     } catch (e) {
       root.textContent = "カードのデータを読み込めませんでした。";
       return;

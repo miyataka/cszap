@@ -87,7 +87,7 @@ cards:
     ref: OS/OS-Principles.md#user-kernel-mode
     related: [ユーザモード, システムコール]
 
-  - id: user-kernel-hardware
+  - id: rel-user-kernel-hardware
     kind: relation
     front: システムコール・割り込み・特権命令は、ユーザモード・カーネル・ハードウェアをどうつなぐ？
     back: |
@@ -96,7 +96,7 @@ cards:
       - **特権命令**はカーネル → ハードウェア
     ref: OS/OS-Principles.md#overview
     related: [システムコール, 割り込み, カーネルモード]
-  - id: resources-and-abstractions
+  - id: rel-resources-and-abstractions
     kind: relation
     front: 物理資源と、OS が見せる抽象の関係は？
     back: |
@@ -107,21 +107,21 @@ cards:
       - ディスク・デバイス → **ファイル／ストリーム**
     ref: OS/OS-Principles.md#abstractions
     related: [プロセス, 仮想アドレス空間]
-  - id: mode-separation-and-protection
+  - id: rel-mode-separation-and-protection
     kind: relation
     front: モード分離と資源の保護の関係は？
     back: |
       資源を守るとは、**一部の機械命令・機能を勝手に実行できなくする**こと。ユーザモードでは特権命令を実行できないというモード分離が、その保護を支えるメカニズムである。
     ref: OS/OS-Principles.md#user-kernel-mode
     related: [ユーザモード, カーネルモード, 特権命令]
-  - id: timer-interrupt-and-timeslice
+  - id: rel-timer-interrupt-and-timeslice
     kind: relation
     front: タイマ割り込みとタイムスライスの関係は？
     back: |
       タイマ割り込みがタイムスライスを実装する。一定時間ごとに CPU を OS に戻させるので、プロセスを**強制的に切り替えられる**（プリエンプション）。
     ref: OS/OS-Principles.md#interrupts
     related: [割り込み, プリエンプション]
-  - id: hardware-os-coevolution
+  - id: rel-hardware-os-coevolution
     kind: relation
     front: ハードウェアの機能と OS の機能の関係は？
     back: |
@@ -129,7 +129,7 @@ cards:
     ref: OS/OS-Principles.md#hw-os-evolution
     related: [MMU, 割り込み]
 
-  - id: polling-wastes-cpu
+  - id: prob-polling-wastes-cpu
     kind: problem
     front: I/O の完了を待つ間、CPU が完了確認ばかりしている。どうする？
     back: |
@@ -138,7 +138,7 @@ cards:
       **対応**：I/O 割り込みを使う。スレッドを眠らせておき、完了時にデバイスが割り込みで知らせるので、CPU は待ち時間を他の仕事に使える。
     ref: OS/OS-Principles.md#interrupts
     related: [割り込み, ポーリング]
-  - id: one-bug-breaks-kernel
+  - id: prob-one-bug-breaks-kernel
     kind: problem
     front: カーネル内の 1 つのバグが OS 全体を壊してしまう。どうする？
     back: |
@@ -147,7 +147,7 @@ cards:
       **対応**：マイクロカーネルにし、最小機能以外をユーザ空間のサーバへ出す。サーバの故障が全体を壊さなくなるが、IPC のオーバーヘッドがかかる。
     ref: OS/OS-Principles.md#design-approaches
     related: [モノリシック, マイクロカーネル]
-  - id: syscall-differs-per-os
+  - id: prob-syscall-differs-per-os
     kind: problem
     front: 同じ処理でも OS ごとにシステムコールが違い、プログラムを移植しにくい。どうする？
     back: |

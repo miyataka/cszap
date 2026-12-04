@@ -98,7 +98,7 @@ cards:
     ref: OS/OS-Real-time.md#latency-sources
     related: [割り込み遅延, ディスパッチ遅延, 優先度継承]
 
-  - id: three-classes
+  - id: rel-three-classes
     kind: relation
     front: 低遅延・ソフトリアルタイム・ハードリアルタイムはどうつながる？
     back: |
@@ -110,17 +110,17 @@ cards:
     ref: OS/OS-Real-time.md#hard-soft-lowlatency
     related: [デッドライン, WCET]
 
-  - id: latency-chain
+  - id: rel-latency-chain
     kind: relation
     front: 事象発生から応答までに、遅延はどうつながる？
     back: |
       事象発生 → **割り込み遅延** → **ディスパッチ遅延** → 実行 → 応答 の順に並ぶ。
 
-      実行中にもキャッシュミス・ページフォールトなどの変動が乗り、その合計がデッドラインに間に合うかが問われる。
+      実行中にもキャッシュミス・ページフォルトなどの変動が乗り、その合計がデッドラインに間に合うかが問われる。
     ref: OS/OS-Real-time.md#overview
     related: [割り込み遅延, ディスパッチ遅延, デッドライン]
 
-  - id: rms-vs-edf
+  - id: rel-rms-vs-edf
     kind: relation
     front: RMS と EDF の関係は？
     back: |
@@ -130,7 +130,7 @@ cards:
     ref: OS/OS-Real-time.md#rt-scheduling
     related: [RMS, EDF, スケジューラビリティ解析]
 
-  - id: rt-vs-general-scheduling
+  - id: rel-rt-vs-general-scheduling
     kind: relation
     front: リアルタイムのスケジューリングと汎用 OS のスケジューリングの関係は？
     back: |
@@ -140,7 +140,7 @@ cards:
     ref: OS/OS-Real-time.md#rt-scheduling
     related: [プリエンプション, EDF, RMS]
 
-  - id: realtime-and-embedded
+  - id: rel-realtime-and-embedded
     kind: relation
     front: リアルタイムシステムと組込みシステムの関係は？
     back: |
@@ -148,7 +148,7 @@ cards:
     ref: OS/OS-Real-time.md#what-is-realtime
     related: [組込みシステム, 予測可能性]
 
-  - id: priority-inversion-fix
+  - id: prob-priority-inversion-fix
     kind: problem
     front: 高優先度タスクが、ロック待ちで止まったまま動かない。どうする？
     back: |
@@ -158,17 +158,17 @@ cards:
     ref: OS/OS-Real-time.md#rt-scheduling
     related: [優先度逆転, 優先度継承]
 
-  - id: page-fault-jitter
+  - id: prob-page-fault-jitter
     kind: problem
     front: リアルタイムタスクの実行時間が、メモリアクセスのせいで予測できない。どうする？
     back: |
-      **原因**：デマンドページングによるページフォールトの遅延が予測不能である。
+      **原因**：デマンドページングによるページフォルトの遅延が予測不能である。
 
       **対応**：**ページのロック（ピン留め）**や静的割り当てを使い、デマンドページングを避ける。
     ref: OS/OS-Real-time.md#rt-memory-disk
-    related: [デマンドページング, ページフォールト]
+    related: [デマンドページング, ページフォルト]
 
-  - id: disk-worst-case
+  - id: prob-disk-worst-case
     kind: problem
     front: ディスク I/O の平均は速いが、最悪の応答時間を保証できない。どうする？
     back: |
@@ -178,7 +178,7 @@ cards:
     ref: OS/OS-Real-time.md#rt-memory-disk
     related: [予測可能性, デッドライン]
 
-  - id: long-interrupt-latency
+  - id: prob-long-interrupt-latency
     kind: problem
     front: 割り込みが起きてからハンドラが動き出すまでの時間が伸びている。どうする？
     back: |

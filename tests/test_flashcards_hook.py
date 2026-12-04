@@ -110,6 +110,28 @@ class HookTest(unittest.TestCase):
         self.assertNotIn("<script", back)
         self.assertNotIn("<img", back)
 
+    def test_code_span_keeps_angle_brackets(self):
+        self.write(VALID.replace('"**ページ入れ替えばかり**で仕事が進まない状態。"', '"`a < b && c > d` と比べる。"'))
+        back = self.load()[0]["cards"][0]["back_html"]
+        self.assertIn("<code>a &lt; b &amp;&amp; c &gt; d</code>", back)
+
+    def test_link_in_back_fails(self):
+        self.assert_fails(VALID.replace('"**ページ入れ替えばかり**で仕事が進まない状態。"', '"[x](javascript:alert(1))"'), "back", "a")
+
+    def test_image_in_back_fails(self):
+        self.assert_fails(VALID.replace('"**ページ入れ替えばかり**で仕事が進まない状態。"', '"![x](http://example.com/x.png)"'), "back", "img")
+
+    def test_anchor_check_ignores_other_id_attributes(self):
+        doc = self.docs / "OS" / "OS-Memory.md"
+        doc.write_text(doc.read_text(encoding="utf-8") + '\n<span data-id="fake"></span>\n', encoding="utf-8")
+        self.assert_fails(VALID.replace("#paging", "#fake"), "#fake")
+
+    def test_bad_id_format_fails(self):
+        self.assert_fails(VALID.replace("id: thrashing", "id: Thrashing_1"), "id")
+
+    def test_empty_cards_fails(self):
+        self.assert_fails(VALID.split("cards:")[0] + "cards: []\n", "cards")
+
     def test_embed_roundtrips_through_html_parser(self):
         self.write(VALID.replace("スラッシング (thrashing)", "'\"</div><script>&amp;'"))
         units = self.load()

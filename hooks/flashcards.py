@@ -11,6 +11,7 @@ YAML に不備（id の重複、存在しない参照先など）があればビ
 import html
 import json
 import re
+from html.parser import HTMLParser
 from pathlib import Path
 
 import markdown as md
@@ -38,7 +39,7 @@ def _require_text(value, where, field):
 
 def _has_anchor(text, anchor):
     a = re.escape(anchor)
-    return bool(re.search(r"\{#" + a + r"[\s}]", text) or re.search(r'id="' + a + '"', text))
+    return bool(re.search(r"\{#" + a + r"[\s}]", text) or re.search(r'(?<![\w-])id="' + a + '"', text))
 
 
 def _check_ref(ref, docs_dir, where):
@@ -50,9 +51,31 @@ def _check_ref(ref, docs_dir, where):
         raise FlashcardError(f"{where}: ref の見出し #{anchor} が {path} に無い")
 
 
-def _render_back(text):
-    # 生の HTML は通さない。エスケープしてから Markdown に通す。
-    return md.markdown(html.escape(text, quote=False))
+_BACK_TAGS = frozenset(("p", "strong", "em", "code", "ul", "ol", "li", "br"))
+
+
+class _TagCollector(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.tags = set()
+
+    def handle_starttag(self, tag, attrs):
+        self.tags.add(tag)
+
+
+def _render_back(text, where):
+    """back を HTML にする。使えるのは太字・強調・コード・改行・箇条書きだけ。"""
+    renderer = md.Markdown()
+    # 生の HTML はタグとして通さず、文字として出す
+    renderer.preprocessors.deregister("html_block")
+    renderer.inlinePatterns.deregister("html")
+    out = renderer.convert(text)
+    collector = _TagCollector()
+    collector.feed(out)
+    extra = sorted(collector.tags - _BACK_TAGS)
+    if extra:
+        raise FlashcardError(f"{where}: back で使えない記法がある（{', '.join(extra)}）。太字・コード・改行・箇条書きだけにする")
+    return out
 
 
 def _load_unit(path, docs_dir):
@@ -101,7 +124,7 @@ def _load_unit(path, docs_dir):
                 "id": cid,
                 "kind": raw["kind"],
                 "front": _require_text(raw["front"], where, "front"),
-                "back_html": _render_back(_require_text(raw["back"], where, "back")),
+                "back_html": _render_back(_require_text(raw["back"], where, "back"), where),
                 "ref": ref,
                 "related": related,
             }
@@ -163,7 +186,10 @@ def on_page_content(html_content, page, config, files):
     for unit in units:
         for card in unit["cards"]:
             path, _, anchor = card["ref"].partition("#")
-            url = files.get_file_from_path(path).url_relative_to(page.file)
+            target = files.get_file_from_path(path)
+            if target is None:
+                raise FlashcardError(f"{card['key']}: ref のページがサイトに無い: {path}")
+            url = target.url_relative_to(page.file)
             card["ref"] = url + ("#" + anchor if anchor else "")
     return html_content + "\n" + embed_data(units)
 

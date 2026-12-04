@@ -26,14 +26,18 @@
   let current = null; // 表示中のアプリ。ページを離れたら null
 
   // --- 記録 -----------------------------------------------------------------
+  function isRecord(v) {
+    return !!v && typeof v === "object" && !Array.isArray(v);
+  }
+
   function loadStore() {
     const empty = { marks: {}, filter: {} };
     try {
       const raw = JSON.parse(localStorage.getItem(STORE_KEY));
-      if (!raw || typeof raw !== "object") return empty;
+      if (!isRecord(raw)) return empty;
       return {
-        marks: raw.marks && typeof raw.marks === "object" ? raw.marks : {},
-        filter: raw.filter && typeof raw.filter === "object" ? raw.filter : {},
+        marks: isRecord(raw.marks) ? raw.marks : {},
+        filter: isRecord(raw.filter) ? raw.filter : {},
       };
     } catch (e) {
       return empty; // 使えない・壊れているときは記録なしで動く
@@ -209,7 +213,7 @@
       } else {
         body.push(el("div", { class: "fc-tap", text: "クリックでめくる" }));
       }
-      const node = el("div", { class: "fc-card fc-kind-" + card.kind + (flipped ? " is-flipped" : ""), tabindex: "0" }, body);
+      const node = el("div", { class: "fc-card fc-kind-" + card.kind + (flipped ? " is-flipped" : ""), tabindex: "0", role: "button", "aria-label": "カードをめくる" }, body);
       node.addEventListener("click", (e) => {
         if (e.target.closest("a")) return; // 「本文で確認」はそのまま遷移させる
         flip();
@@ -252,13 +256,16 @@
     }
 
     function flip() {
-      if (!active()) return;
+      if (!active()) return false;
+      const hadFocus = stage.contains(document.activeElement);
       flipped = !flipped;
       render();
+      if (hadFocus) stage.querySelector(".fc-card").focus(); // 作り直してもフォーカスを保つ
+      return true;
     }
 
     function mark(value) {
-      if (!active()) return;
+      if (!active()) return false;
       const card = deck[pos];
       store.marks[card.key] = value;
       saveStore(store);
@@ -267,6 +274,7 @@
       pos += 1;
       flipped = false;
       render();
+      return true;
     }
 
     selCategory.addEventListener("change", onFilterChange);
@@ -296,12 +304,18 @@
     if (!current || !document.body.contains(current.root)) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const t = e.target;
-    if (t && t.closest && t.closest("input, select, textarea, button, a, [contenteditable]")) return;
-    if (e.key === " ") current.flip();
-    else if (e.key === "ArrowLeft") current.mark("again");
-    else if (e.key === "ArrowRight") current.mark("known");
-    else return;
-    e.preventDefault();
+    if (t && t.closest) {
+      if (t.closest("input, select, textarea, a, [contenteditable]")) return;
+      // アプリの外のボタンはそのボタンの動作に任せる。アプリの中のボタンは、
+      // フォーカスが残っていてもキーの意味（スペース＝めくる）を変えない。
+      if (t.closest("button") && !current.root.contains(t)) return;
+    }
+    let handled;
+    if (e.key === " ") handled = current.flip();
+    else if (e.key === "Enter" && t && t.classList && t.classList.contains("fc-card")) handled = current.flip();
+    else if (e.key === "ArrowLeft") handled = current.mark("again");
+    else if (e.key === "ArrowRight") handled = current.mark("known");
+    if (handled) e.preventDefault(); // 何もしなかったときはスクロールなど既定の動作を残す
   });
 
   function init() {

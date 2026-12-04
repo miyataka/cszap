@@ -98,7 +98,7 @@ cards:
     ref: OS/OS-Faults.md#journaling
     related: [fsck, WAL, ログ構造ファイルシステム]
 
-  - id: reliability-vs-availability
+  - id: rel-reliability-vs-availability
     kind: relation
     front: 信頼性と可用性の関係は？
     back: |
@@ -108,7 +108,7 @@ cards:
     ref: OS/OS-Faults.md#reliability-availability
     related: [MTBF, MTTR, フェイルオーバー]
 
-  - id: redundancy-detect-recover
+  - id: rel-redundancy-detect-recover
     kind: relation
     front: 冗長性・検出・回復はどうつながる？
     back: |
@@ -118,7 +118,7 @@ cards:
     ref: OS/OS-Faults.md#overview
     related: [空間的冗長性, 時間的冗長性, フェイルオーバー]
 
-  - id: redundancy-choice-realtime
+  - id: rel-redundancy-choice-realtime
     kind: relation
     front: 空間的冗長性と時間的冗長性の使い分けと、リアルタイムシステムの関係は？
     back: |
@@ -128,7 +128,7 @@ cards:
     ref: OS/OS-Faults.md#redundancy-types
     related: [空間的冗長性, 時間的冗長性, デッドライン]
 
-  - id: journaling-and-wal
+  - id: rel-journaling-and-wal
     kind: relation
     front: ジャーナリングとデータベースの WAL の関係は？
     back: |
@@ -136,7 +136,7 @@ cards:
     ref: OS/OS-Faults.md#journaling
     related: [ジャーナリング, WAL, ACID]
 
-  - id: redundancy-vs-backup
+  - id: rel-redundancy-vs-backup
     kind: relation
     front: 冗長化（RAID・レプリケーション）とバックアップの関係は？
     back: |
@@ -146,7 +146,7 @@ cards:
     ref: OS/OS-Faults.md#os-self-fault-tolerance
     related: [RAID, バックアップ, 可用性]
 
-  - id: fs-inconsistent-after-crash
+  - id: prob-fs-inconsistent-after-crash
     kind: problem
     front: クラッシュ後、ファイルシステムのメタデータが矛盾した状態で残っている。どうする？
     back: |
@@ -156,7 +156,7 @@ cards:
     ref: OS/OS-Faults.md#fs-consistency-check
     related: [fsck, メタデータ]
 
-  - id: fsck-too-slow
+  - id: prob-fsck-too-slow
     kind: problem
     front: 大容量ディスクで、クラッシュ後の整合性チェックに時間がかかりすぎる。どうする？
     back: |
@@ -166,7 +166,7 @@ cards:
     ref: OS/OS-Faults.md#journaling
     related: [fsck, ジャーナリング, 可用性]
 
-  - id: raid5-rebuild-failure
+  - id: prob-raid5-rebuild-failure
     kind: problem
     front: RAID 5 で、リビルド中にもう1台壊れて全損するおそれがある。どうする？
     back: |
@@ -176,7 +176,7 @@ cards:
     ref: OS/OS-Faults.md#raid
     related: [RAID, パリティ, リビルド]
 
-  - id: bit-flip
+  - id: prob-bit-flip
     kind: problem
     front: メモリ上のデータのビットが化けることがある。どうする？
     back: |
@@ -186,11 +186,11 @@ cards:
     ref: OS/OS-Faults.md#error-detection-correction
     related: [ECC メモリ, チェックサム]
 
-  - id: raid-is-not-backup
+  - id: prob-raid-is-not-backup
     kind: problem
     front: RAID でミラーしていたのに、誤削除やランサムウェアでデータを失った。どうする？
     back: |
-      **原因**：`rm -rf` やランサムウェアによる暗号化は、ミラーされた側にもそのまま反映される。RAID が強いのはディスクの物理故障だけである。
+      **原因**：`rm -rf` やランサムウェアによる暗号化は、ミラーされた側にもそのまま反映される。RAID はディスクの物理故障には強いが、こうした操作や攻撃は防げない。
 
       **対応**：過去のある時点まで戻せる**バックアップ**を、冗長化と重ねて用意する。
     ref: OS/OS-Faults.md#os-self-fault-tolerance

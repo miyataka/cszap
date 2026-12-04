@@ -87,35 +87,35 @@ cards:
     ref: OS/OS-Concurrency.md#thread-safety
     related: [ミューテックス, セマフォ]
 
-  - id: sharing-to-exclusion
+  - id: rel-sharing-to-exclusion
     kind: relation
     front: スレッド・共有資源・競合状態・排他制御はどうつながる？
     back: |
       スレッドは**アドレス空間を共有**する。共有するから、結果がタイミングに依存する**競合状態**が生まれる。それを防ぐのがミューテックス・セマフォ・条件変数による**排他制御**である。
     ref: OS/OS-Concurrency.md#overview
     related: [スレッド, 競合状態, ミューテックス]
-  - id: process-and-thread
+  - id: rel-process-and-thread
     kind: relation
     front: プロセスとスレッドの関係は？
     back: |
       プロセスは**資源割り当て・保護の単位**、スレッドはその中の実行流で **CPU スケジューリングの単位**。1 プロセス内の複数スレッドはアドレス空間を共有する。
     ref: OS/OS-Concurrency.md#thread-abstraction
     related: [プロセス, スレッド]
-  - id: exclusion-and-deadlock
+  - id: rel-exclusion-and-deadlock
     kind: relation
     front: 排他制御と、デッドロック・飢餓の関係は？
     back: |
       デッドロックと飢餓は、**排他制御を誤ると生じる新たな問題**。デッドロックは、必要条件のどれか 1 つを崩す緩和策（資源の全順序付け等）で防ぐ。
     ref: OS/OS-Concurrency.md#overview
     related: [デッドロック, 飢餓, コフマン条件]
-  - id: multiprocess-vs-multithread
+  - id: rel-multiprocess-vs-multithread
     kind: relation
     front: マルチプロセスとマルチスレッドの関係は？
     back: |
       並行性を得る 2 つの構え方。マルチプロセスはメモリを**分離**し故障分離が強いが、通信に IPC が要り生成・切替コストが高い。マルチスレッドはメモリを**共有**し速いが、競合状態のリスクがある。
     ref: OS/OS-Concurrency.md#process-vs-thread
     related: [プロセス, スレッド, 競合状態]
-  - id: semaphore-and-atomic-instruction
+  - id: rel-semaphore-and-atomic-instruction
     kind: relation
     front: セマフォとハードウェアのアトミック命令の関係は？
     back: |
@@ -123,7 +123,7 @@ cards:
     ref: OS/OS-Concurrency.md#thread-safety
     related: [セマフォ, アトミック命令]
 
-  - id: lost-update
+  - id: prob-lost-update
     kind: problem
     front: 2 つのスレッドが counter++ を 1 回ずつ実行したのに、値が 1 しか増えていない。どうする？
     back: |
@@ -132,7 +132,7 @@ cards:
       **対応**：その区間をクリティカルリージョンとし、ミューテックスなどの同期プリミティブで守る。
     ref: OS/OS-Concurrency.md#race-conditions
     related: [競合状態, クリティカルリージョン, ミューテックス]
-  - id: lock-order-deadlock
+  - id: prob-lock-order-deadlock
     kind: problem
     front: スレッド 1 がロック A を持って B を待ち、スレッド 2 が B を持って A を待って、両方止まっている。どうする？
     back: |
@@ -141,7 +141,7 @@ cards:
       **対応**：資源に全順序を付け、順番にしか獲得させない（ロック獲得順序の統一）。
     ref: OS/OS-Concurrency.md#deadlock-conditions
     related: [デッドロック, 循環待機, コフマン条件]
-  - id: short-lock-sleep-cost
+  - id: prob-short-lock-sleep-cost
     kind: problem
     front: マルチプロセッサで、保持時間が非常に短いロックなのに、待つたびのスリープ／起床が重い。どうする？
     back: |
@@ -150,7 +150,7 @@ cards:
       **対応**：スピンロックを使い、ロックが取れるまでループで回って待つ。
     ref: OS/OS-Concurrency.md#multiprocessor-issues
     related: [スピンロック, コンテキストスイッチ]
-  - id: thread-crash-kills-all
+  - id: prob-thread-crash-kills-all
     kind: problem
     front: 1 つのスレッドがクラッシュすると、プログラム全体が落ちてしまう。どうする？
     back: |
@@ -159,7 +159,7 @@ cards:
       **対応**：マルチプロセスにしてメモリを分離する。1 つ落ちても他は無事だが、通信に IPC が要り、生成・切替コストは高くなる。
     ref: OS/OS-Concurrency.md#process-vs-thread
     related: [マルチプロセス, マルチスレッド]
-  - id: big-kernel-lock-scaling
+  - id: prob-big-kernel-lock-scaling
     kind: problem
     front: カーネルがマルチプロセッサでスケールしない。どうする？
     back: |
